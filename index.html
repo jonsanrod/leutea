@@ -248,6 +248,11 @@
   .kNota { display:flex; gap:6px; margin-top:10px; }
   .kNota input { flex:1; min-width:0; min-height:44px; font:600 .95rem Barlow, system-ui, sans-serif; color:var(--navy); border:2px solid #c8d6e0; border-radius:10px; padding:0 10px; }
   .kNota button { width:auto; min-height:44px; padding:0 14px; font-size:.9rem; background:var(--navy); color:#fff; }
+  .tEstado { border-radius:12px; padding:10px 12px; margin:6px 0 10px; font-weight:700; text-align:center; }
+  .tEstado.ok { background:#e3f6ea; color:#17633a; } .tEstado.ambar { background:#fff1d6; color:#8a5300; } .tEstado.rojo { background:#fde8e8; color:#b01e1e; }
+  .tBotones { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; } .tBotones button, .tBotones a { flex:1 1 140px; }
+  .tTel { display:inline-block; font-weight:700; }
+  .tBotones .secundario, #tLeer { margin-top:0; color:var(--teal); border-color:var(--teal); }
   .kLog { list-style:none; margin:8px 0 0; padding:0; font-size:.88rem; color:#14212b; }
   .kLog li { padding:4px 0; border-bottom:1px solid #e3ebf1; }
   .kLog li b { font-family:Oswald, system-ui, sans-serif; color:var(--teal); margin-right:6px; }
@@ -457,6 +462,70 @@
     <ul class="lista">
       <li><span class="etiqueta">En desarrollo</span> SOS y límites del dispositivo con <b>sonido</b>, y aviso si se pierde la señal.</li>
       <li><span class="etiqueta">En desarrollo</span> Tu palada: cadencia y metros por palada con el sensor en el centro de la pala.</li>
+    </ul>
+  </section>
+
+  <section class="tarjeta" id="tierra">
+    <h2>Apoyo en tierra · modo Vigilo</h2>
+    <p>Para quien se queda en la orilla: sabes quién está en el agua, hasta qué hora y qué hacer si no vuelve. Todo se queda en este móvil.</p>
+    <details class="kChequeo">
+      <summary>Antes de que entre: lista rápida</summary>
+      <ul class="lista">
+        <li>Tienes su <b>ficha de salida</b> y sabes por dónde entra y por dónde sale.</li>
+        <li>Te has fijado en el <b>color del gorro y de la boya</b>: es lo que verás desde lejos.</li>
+        <li>Buscas un sitio alto desde el que ver la zona, con el móvil cargado.</li>
+        <li>Si te ha mandado un enlace de seguimiento (Garmin LiveTrack u otro), ábrelo antes de que entre.</li>
+        <li>Tienes a mano: <a class="tTel" href="tel:112">112</a> · Salvamento Marítimo <a class="tTel" href="tel:900202202">900 202 202</a>.</li>
+      </ul>
+    </details>
+    <div id="tParado">
+      <p class="hora" id="tDesdeFicha" hidden>✓ Datos rellenados desde la ficha que te han enviado. Revísalos.</p>
+      <details class="kChequeo">
+        <summary>¿Te han mandado la ficha por mensaje? Pégala aquí</summary>
+        <textarea id="tPegar" rows="4" style="width:100%;margin-top:8px;font:inherit" placeholder="Pega aquí el texto de la ficha «VIXÍA · Salida a nadar»"></textarea>
+        <button class="secundario" id="tLeer" type="button" style="margin-top:8px">Rellenar con la ficha</button>
+      </details>
+      <label class="campo">Quién nada<input id="tNado" maxlength="60" placeholder="Nombre (o nombres)"></label>
+      <label class="campo">Zona<input id="tZona" maxlength="60" placeholder="Playa o zona"></label>
+      <label class="campo">Cómo se le ve <small>(gorro, boya)</small><input id="tColor" maxlength="60"></label>
+      <label class="campo">Hora de entrada<input id="tHora" type="time"></label>
+      <label class="campo">Tiempo máximo en el agua (min)<input id="tMax" type="number" min="5" max="300" step="5" value="30"></label>
+      <label class="campo">Si no ha salido, avisarme a los
+        <select id="tMargen" class="kSel"><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option><option value="20">20 min</option></select></label>
+      <label class="campo">Enlace de seguimiento <small>(opcional)</small><input id="tEnlace" type="url" inputmode="url" maxlength="400" placeholder="https://"></label>
+      <button class="teal" id="tEmpezar" type="button" data-goatcounter-click="clic-tierra-empezar">Empezar a vigilar</button>
+    </div>
+    <div id="tMarcha" hidden>
+      <div class="kCrono"><span class="cifra" id="tQueda">0:00</span><small id="tQuedaTxt">hasta la hora de salida</small></div>
+      <div class="tEstado ok" id="tEstado">En el agua · dentro de su tiempo</div>
+      <p class="hora" id="tResumenMarcha"></p>
+      <div class="tBotones">
+        <button class="naranja" id="tSalio" type="button">✓ Ya ha salido, todo bien</button>
+        <button class="secundario" id="tVisto" type="button">👀 Lo veo / me hace señal</button>
+        <button class="secundario" id="tMas" type="button">+10 min (me ha avisado)</button>
+        <button class="secundario" id="tSeguir" type="button" hidden>📍 Abrir seguimiento</button>
+      </div>
+      <div class="kAyuda" id="tAyuda" hidden>
+        <b>No ha salido y no hay noticias</b>
+        <ol>
+          <li><b>Llámale</b> (y al kayak, si va acompañado). Mira el enlace de seguimiento si lo hay.</li>
+          <li>Desde un sitio alto, <b>busca su gorro o su boya</b> en la zona y en la dirección de la corriente.</li>
+          <li>Pregunta en la orilla: puede haber salido por otro sitio.</li>
+          <li>Si en unos minutos no lo localizas: <a href="tel:112">112</a> o Salvamento Marítimo <a href="tel:900202202">900 202 202</a>. Di la zona, la hora a la que entró y cómo se le ve.</li>
+        </ol>
+        <p class="nota">No entres al agua a buscarle si no estás preparado: avisa y guía a los equipos.</p>
+      </div>
+      <ul class="kLog" id="tLog"></ul>
+    </div>
+    <div id="tFin" hidden>
+      <div class="ficha" id="tResumen"></div>
+      <button class="naranja" id="tCompartir" type="button">Compartir resumen</button>
+      <button class="secundario kOtra" id="tOtra" type="button">Nueva vigilancia</button>
+    </div>
+    <p class="nota">Deja la pantalla encendida: si el móvil se bloquea, el aviso puede no sonar. Mira también la hora tú.</p>
+    <h3>Próximamente</h3>
+    <ul class="lista">
+      <li><span class="etiqueta">En desarrollo</span> Avisos del dispositivo VIXÍA en este móvil (SOS, fin de tiempo, pérdida de señal) con su posición, por radio LoRa.</li>
     </ul>
   </section>
 
@@ -1273,6 +1342,7 @@ function limites(p) {                                // pasa sus límites a los 
   for (const [id, v] of [["rT", p.t], ["rD", p.d]]) if (v) { $(id).value = v; $(id).dispatchEvent(new Event("input", { bubbles: true })); }
 }
 
+function enlaceTierra(d) { return location.origin + location.pathname + "#tierra?" + new URLSearchParams(Object.entries(d).filter(([, v]) => v !== "" && v != null)).toString(); }
 function ficha() {
   const quien = id => { const n = $(id).value.trim(), p = buscar(n); return { nombre: p ? p.nombre : n, p: p || {} }; };
   const nado = quien("qNado"), kayak = $("qHayKayak").checked ? quien("qKayak") : null, tierra = $("qHayTierra").checked ? quien("qTierra") : null;
@@ -1283,7 +1353,8 @@ function ficha() {
     linea("Nada", nado, nado.p.color, nado.p.tel), kayak ? linea("Kayak", kayak, kayak.p.color, kayak.p.tel) : "Kayak: no", tierra ? linea("En tierra", tierra, tierra.p.tel) : "En tierra: nadie",
     "", "Entrada: " + $("qHora").value + " · máximo " + T + " min y " + $("rD").value + " m", "Fuera del agua como tarde: " + hhmm(fin),
     ...(/^https?:/i.test($("qEnlace").value.trim()) ? ["Seguimiento en directo: " + $("qEnlace").value.trim(), "Si el seguimiento se corta, puede ser falta de señal: cuenta la hora de arriba."] : []),
-    ...(nado.p.aviso ? ["Avisar a: " + nado.p.aviso] : []), "", "Si a esa hora no hay noticias y no contesta, llama al 112."].join("\n");
+    ...(nado.p.aviso ? ["Avisar a: " + nado.p.aviso] : []), "", "Si a esa hora no hay noticias y no contesta, llama al 112.",
+    "", "Quien vigila desde tierra puede abrir esto en VIXÍA: " + enlaceTierra({ n: nado.nombre, z: $("zona").disabled ? "" : $("zona").value, c: nado.p.color || "", h: $("qHora").value, t: T, l: /^https?:/i.test($("qEnlace").value.trim()) ? $("qEnlace").value.trim() : "" })].join("\n");
   return { texto, nado: nado.nombre, kayak: kayak?.nombre || "", tierra: tierra?.nombre || "" };
 }
 
@@ -1326,6 +1397,85 @@ pintarPerfiles();
 }
 </script>
 
+<script>
+// Apoyo en tierra · modo Vigilo (todo en este móvil, clave vixia_tierra)
+{
+const $ = id => document.getElementById(id);
+const CLAVE = "vixia_tierra";
+let v = null; try { v = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) {}
+let wake = null, ultimoAviso = 0;
+const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch (e) {} };
+const hhmm = ms => new Date(ms).toTimeString().slice(0, 5);
+const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+function pita(n) {
+  try { const ac = new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
+      const t0 = ac.currentTime + i * 0.45; g.gain.setValueAtTime(0.4, t0); g.gain.setValueAtTime(0, t0 + 0.3); o.start(t0); o.stop(t0 + 0.32); } } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(n > 1 ? [400, 150, 400, 150, 400] : [250]);
+}
+async function pantalla(si) { try { if (si && "wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } if (!si && wake) { await wake.release(); wake = null; } } catch (e) {} }
+function apunta(txt) { v.log.push({ h: Date.now(), txt }); guarda(); }
+function pintaLog() { $("tLog").replaceChildren(...v.log.slice().reverse().map(x => { const li = document.createElement("li"); li.textContent = hhmm(x.h) + " · " + x.txt; return li; })); }
+function rellena(d) {
+  if (d.n) $("tNado").value = d.n; if (d.z) $("tZona").value = d.z; if (d.c) $("tColor").value = d.c;
+  if (/^\d{1,2}:\d{2}$/.test(d.h || "")) $("tHora").value = d.h.padStart(5, "0"); if (+d.t) $("tMax").value = +d.t;
+  if (/^https?:/i.test(d.l || "")) $("tEnlace").value = d.l;
+}
+function leeFicha(txt) {                     // texto de «VIXÍA · Salida a nadar»
+  const d = {}, m = (re) => (txt.match(re) || [])[1];
+  d.z = m(/Zona:\s*(.+)/); const nada = m(/Nada:\s*(.+)/); if (nada) { const p = nada.split(" · "); d.n = p[0]; if (p[1] && !/^\+?\d[\d\s]+$/.test(p[1])) d.c = p[1]; }
+  d.h = m(/Entrada:\s*(\d{1,2}:\d{2})/); d.t = m(/máximo\s*(\d+)\s*min/); d.l = m(/Seguimiento en directo:\s*(\S+)/);
+  if (d.z === "sin indicar") delete d.z; return d;
+}
+function limite() { const [h, m] = v.hora.split(":").map(Number), e = new Date(v.inicio); e.setHours(h, m, 0, 0); if (e - v.inicio > 12 * 3600e3) e.setDate(e.getDate() - 1); return e.getTime() + (v.max + v.extra) * 60e3; }
+function pinta() {
+  $("tParado").hidden = !!v; $("tMarcha").hidden = !v || !!v.fin; $("tFin").hidden = !v || !v.fin;
+  if (!v) return;
+  if (v.fin) { $("tResumen").textContent = resumen(); pantalla(false); return; }
+  pintaLog();
+  $("tSeguir").hidden = !v.enlace; $("tSeguir").onclick = () => window.open(v.enlace, "_blank", "noopener");
+  $("tResumenMarcha").textContent = v.nado + (v.color ? " · " + v.color : "") + (v.zona ? " · " + v.zona : "") + " · entró a las " + v.hora + " · salida como tarde " + hhmm(limite());
+  tic();
+}
+function tic() {
+  if (!v || v.fin) return;
+  const ahora = Date.now(), L = limite(), resta = (L - ahora) / 1000, alarma = L + v.margen * 60e3;
+  const est = $("tEstado");
+  if (resta > 0) { $("tQueda").textContent = mmss(resta); $("tQuedaTxt").textContent = "hasta la hora de salida (" + hhmm(L) + ")"; est.className = "tEstado ok"; est.textContent = "En el agua · dentro de su tiempo"; $("tAyuda").hidden = true; }
+  else if (ahora < alarma) { $("tQueda").textContent = "+" + mmss(-resta); $("tQuedaTxt").textContent = "pasada la hora de salida"; est.className = "tEstado ambar"; est.textContent = "Debería estar saliendo · búscale con la vista"; $("tAyuda").hidden = true;
+    if (!v.avisoAmbar) { v.avisoAmbar = 1; apunta("Pasada la hora de salida"); guarda(); pita(1); pintaLog(); } }
+  else { $("tQueda").textContent = "+" + mmss(-resta); $("tQuedaTxt").textContent = "pasada la hora de salida"; est.className = "tEstado rojo"; est.textContent = "Sin noticias · actúa ahora"; $("tAyuda").hidden = false;
+    if (!v.avisoRojo) { v.avisoRojo = 1; apunta("Sin noticias " + v.margen + " min después de la hora de salida"); guarda(); pintaLog(); }
+    if (ahora - ultimoAviso > 60e3) { ultimoAviso = ahora; pita(3); } }
+}
+function resumen() {
+  const min = Math.round((v.fin - (limite() - (v.max + v.extra) * 60e3)) / 60e3);
+  return ["VIXÍA · Apoyo en tierra", (v.zona ? "Zona: " + v.zona + "\n" : "") + "Nadó: " + v.nado, "Entrada: " + v.hora + " · salida: " + hhmm(v.fin) + " (" + min + " min)",
+    ...(v.extra ? ["Alargó " + v.extra + " min avisando"] : []), v.avisoRojo ? "Hubo aviso por falta de noticias." : "Todo bien.", "", ...v.log.map(x => hhmm(x.h) + " · " + x.txt)].join("\n");
+}
+$("tLeer").onclick = () => { const d = leeFicha($("tPegar").value); rellena(d); $("tDesdeFicha").hidden = !Object.keys(d).some(k => d[k]); };
+$("tEmpezar").onclick = () => {
+  if (!$("tNado").value.trim() || !$("tHora").value) { alert("Pon al menos quién nada y la hora de entrada."); return; }
+  try { new (window.AudioContext || window.webkitAudioContext)().resume(); } catch (e) {}
+  v = { nado: $("tNado").value.trim(), zona: $("tZona").value.trim(), color: $("tColor").value.trim(), hora: $("tHora").value, max: Math.max(5, +$("tMax").value || 30),
+        margen: +$("tMargen").value || 15, enlace: /^https?:/i.test($("tEnlace").value.trim()) ? $("tEnlace").value.trim() : "", inicio: Date.now(), extra: 0, log: [] };
+  apunta("Empiezo a vigilar"); pantalla(true); pinta();
+};
+$("tSalio").onclick = () => { apunta("Ha salido del agua"); v.fin = Date.now(); guarda(); pinta(); };
+$("tVisto").onclick = () => { apunta("Le veo / me hace señal"); pintaLog(); if (navigator.vibrate) navigator.vibrate(60); };
+$("tMas").onclick = () => { v.extra += 10; v.avisoAmbar = 0; v.avisoRojo = 0; apunta("Alarga 10 min (avisado)"); pinta(); };
+$("tOtra").onclick = () => { v = null; try { localStorage.removeItem(CLAVE); } catch (e) {} pinta(); };
+$("tCompartir").onclick = async () => { const texto = resumen(); try { if (navigator.share) await navigator.share({ text: texto }); else { await navigator.clipboard.writeText(texto); alert("Resumen copiado: pégalo en un mensaje."); } } catch (e) {} };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && v && !v.fin) { pantalla(true); tic(); } });
+setInterval(tic, 1000);
+$("tHora").value = new Date().toTimeString().slice(0, 5);
+if (location.hash.startsWith("#tierra?") && !(v && !v.fin)) {    // abierto desde el enlace de la ficha
+  rellena(Object.fromEntries(new URLSearchParams(location.hash.slice(8)))); $("tDesdeFicha").hidden = false; v = null;
+  setTimeout(() => $("tierra").scrollIntoView({ behavior: "smooth" }), 300);
+}
+pinta();
+}
+</script>
 <script>
 // Rutas aportadas por colaboradores (fichas de zona revisadas)
 {
@@ -1756,7 +1906,7 @@ setInterval(tic, 1000);
     <div class="ej-roles">
       <div><b>🏊 Nadador</b><ul><li>Ritmo, brazada y temperatura por tramos</li><li>Sensaciones y temblor al salir</li><li>Comparación con sesiones anteriores</li></ul></div>
       <div><b>🛶 Kayak <span class="ej-dev">EN DESARROLLO</span></b><ul><li>Distancia remada y cadencia de palada</li><li>Avituallamientos</li><li>Distancia al nadador durante la travesía</li></ul></div>
-      <div><b>📱 Tierra <span class="ej-dev">EN DESARROLLO</span></b><ul><li>Hora de entrada y de salida</li><li>Avisos recibidos durante la sesión</li><li>Confirmación de que todos salieron</li></ul></div>
+      <div><b>📱 Tierra</b><ul><li>Cuenta atrás hasta la hora de salida, con aviso si no sale</li><li>Hora de entrada y de salida, y resumen para compartir</li><li>Avisos del dispositivo durante la sesión <span class="ej-dev">EN DESARROLLO</span></li></ul></div>
     </div>
     <h3>Qué registramos y por qué</h3>
     <div class="ej-tarj">
