@@ -499,7 +499,8 @@
       <label class="campo">Tiempo máximo en el agua (min)<input id="tMax" type="number" min="5" max="300" step="5" value="30"></label>
       <label class="campo">Si no ha salido, avisarme a los
         <select id="tMargen" class="kSel"><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option><option value="20">20 min</option></select></label>
-      <label class="campo">Enlace de seguimiento <small>(opcional)</small><input id="tEnlace" type="url" inputmode="url" maxlength="400" placeholder="https://"></label>
+      <label class="campo">Enlace de seguimiento <small>(opcional)</small><input id="tEnlace" type="url" inputmode="url" maxlength="400" placeholder="https://livetrack.garmin.com/…"></label>
+      <p class="hora" style="margin-top:-6px">Un enlace que enseña en un mapa, en directo, por dónde va: Garmin LiveTrack, Strava Beacon o la ubicación en tiempo real de WhatsApp o Google Maps. Necesita que el nadador lleve el móvil (en funda estanca) o un reloj con conexión. En el agua la señal se corta a ratos: si se para, cuenta con la hora de salida.<br><span class="etiqueta">En desarrollo</span> Cuando el dispositivo VIXÍA esté activo, mandará su posición y sus avisos por su propio sistema de comunicación, sin depender del móvil del nadador.</p>
       <button class="teal" id="tEmpezar" type="button" data-goatcounter-click="clic-tierra-empezar">Empezar a vigilar</button>
     </div>
     <div id="tMarcha" hidden>
