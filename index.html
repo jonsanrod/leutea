@@ -238,6 +238,13 @@
   .kAyuda ol { margin:6px 0 0; padding-left:20px; } .kAyuda li { margin-bottom:4px; }
   #kTerminar, #kCompartir { margin-top:12px; }
   .kOtra { color:var(--teal); border-color:var(--teal); }
+  .sTipo { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  .sTipo button { text-transform:none; letter-spacing:0; text-align:left; padding:12px; line-height:1.2; margin:0; background:#eef3f6; color:var(--navy); border:2px solid #d5e0e6; }
+  .sTipo button b { display:block; font-size:1.05rem; text-transform:uppercase; }
+  .sTipo button small { font-family:Barlow, sans-serif; font-size:.85rem; }
+  .sTipo button[aria-pressed="true"] { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .sCaja { background:#e8f4f4; border-left:5px solid var(--teal); border-radius:10px; padding:10px 12px; margin:4px 0 14px; }
+  .sCaja p { margin:4px 0; }
   .kSel { display:block; width:100%; min-height:48px; margin-top:4px; font:600 1.05rem Barlow, system-ui, sans-serif; color:var(--navy); background:#fff; border:2px solid var(--teal2); border-radius:10px; padding:0 10px; }
   .kFila { display:grid; grid-template-columns:auto 1fr; gap:6px 8px; align-items:center; margin-bottom:10px; }
   .kFila .kTiposPlan { grid-column:2; margin-top:0; }
@@ -635,6 +642,15 @@
 
   <section class="tarjeta">
     <h2>Prepara tu sesión</h2>
+    <div class="sTipo" role="group" aria-label="Tipo de sesión">
+      <button type="button" data-tipo="entreno" aria-pressed="true"><b>Entreno</b><small>solo o con alguien en tierra · hasta 60 min</small></button>
+      <button type="button" data-tipo="travesia" aria-pressed="false"><b>Travesía con kayak</b><small>más larga, con avituallamientos · hasta 3 h y 10 km</small></button>
+    </div>
+    <div class="sCaja" id="sTravesia" hidden>
+      <b>Avituallamientos</b>
+      <p id="sPlan"></p>
+      <p><a href="#kayak">Cambiar el plan de avituallamientos</a> (es el mismo que usa el kayak).</p>
+    </div>
     <div class="presets">
       <button class="p-ref" data-t="15" data-d="600"><b>Prueba de referencia</b><small>15 min · cada 4 semanas</small></button>
       <button class="p-ver" data-t="60" data-d="1500"><b>Verano</b><small>agua ≥ 15 °C · 60 min</small></button>
@@ -650,7 +666,15 @@
       <div class="ajuste-cab"><span>Distancia máxima</span><span class="cifra" id="lD">400 m</span></div>
       <input type="range" id="rD" min="100" max="3000" step="50" value="400" aria-label="Distancia máxima en metros">
     </div>
-    <p class="nota">El dispositivo siempre aplica el menor entre tu tiempo personal y el máximo de la banda de temperatura del agua.</p>
+    <label class="campo">Aviso de vuelta
+      <select id="sVuelta" class="kSel">
+        <option value="0">Sin aviso</option>
+        <option value="T">A la mitad del tiempo</option>
+        <option value="D">A la mitad de la distancia</option>
+      </select></label>
+    <p class="hora" id="sVueltaTxt" style="margin-top:-6px"></p>
+    <p class="nota" id="sNota">El dispositivo siempre aplica el menor entre tu tiempo personal y el máximo de la banda de temperatura del agua.</p>
+    <p class="hora"><span class="etiqueta">En desarrollo</span> El tipo de sesión y el aviso de vuelta los aprenderá el dispositivo en la próxima versión de su programa.</p>
     <p class="hora"><a href="#frio">Cómo elegir tu tiempo máximo</a></p>
     <br>
     <button class="naranja" id="btnEnviar" disabled>Enviar al dispositivo</button>
@@ -801,7 +825,11 @@ document.querySelectorAll(".presets button").forEach(b => b.onclick = () => {
   $("rT").oninput(); $("rD").oninput();
 });
 $("btnConectar").onclick = conectar;
-$("btnEnviar").onclick = async () => { await enviar("T=" + $("rT").value); await enviar("D=" + $("rD").value); };
+$("btnEnviar").onclick = async () => {
+  await enviar("T=" + $("rT").value); await enviar("D=" + $("rD").value);
+  const s = window.vixiaSesion ? window.vixiaSesion() : null;
+  if (s) { await enviar("M=" + (s.tipo === "travesia" ? "K" : "E")); await enviar("V=" + s.vueltaOrden); }
+};
 $("btnInicio").onclick = () => enviar("INICIO").then(() => enviar("VER"));
 $("btnFin").onclick = () => enviar("FIN").then(() => enviar("VER"));
 
@@ -1349,12 +1377,13 @@ function ficha() {
   const [h, m] = $("qHora").value.split(":").map(Number), T = +$("rT").value, fin = (h * 60 + m + T) % 1440;
   const hhmm = x => String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(x % 60).padStart(2, "0");
   const linea = (papel, q, ...extra) => papel + ": " + q.nombre + extra.filter(Boolean).map(x => " · " + x).join("");
-  const texto = ["VIXÍA · Salida a nadar", "Zona: " + ($("zona").disabled ? "sin indicar" : $("zona").value),
+  let texto = ["VIXÍA · Salida a nadar", "Zona: " + ($("zona").disabled ? "sin indicar" : $("zona").value),
     linea("Nada", nado, nado.p.color, nado.p.tel), kayak ? linea("Kayak", kayak, kayak.p.color, kayak.p.tel) : "Kayak: no", tierra ? linea("En tierra", tierra, tierra.p.tel) : "En tierra: nadie",
-    "", "Entrada: " + $("qHora").value + " · máximo " + T + " min y " + $("rD").value + " m", "Fuera del agua como tarde: " + hhmm(fin),
+    "", ...(window.vixiaSesion ? window.vixiaSesion().ficha : []), "Entrada: " + $("qHora").value + " · máximo " + T + " min y " + $("rD").value + " m", "Fuera del agua como tarde: " + hhmm(fin),
     ...(/^https?:/i.test($("qEnlace").value.trim()) ? ["Seguimiento en directo: " + $("qEnlace").value.trim(), "Si el seguimiento se corta, puede ser falta de señal: cuenta la hora de arriba."] : []),
     ...(nado.p.aviso ? ["Avisar a: " + nado.p.aviso] : []), "", "Si a esa hora no hay noticias y no contesta, llama al 112.",
     "", "Quien vigila desde tierra puede abrir esto en VIXÍA: " + enlaceTierra({ n: nado.nombre, z: $("zona").disabled ? "" : $("zona").value, c: nado.p.color || "", h: $("qHora").value, t: T, l: /^https?:/i.test($("qEnlace").value.trim()) ? $("qEnlace").value.trim() : "" })].join("\n");
+  if (kayak && window.vixiaSesion && window.vixiaSesion().tipo === "travesia") texto += "\nPara el kayak, el modo Acompaño ya preparado: " + window.vixiaSesion().enlaceKayak(nado.nombre, kayak.nombre);
   return { texto, nado: nado.nombre, kayak: kayak?.nombre || "", tierra: tierra?.nombre || "" };
 }
 
@@ -1718,8 +1747,21 @@ async function pantallaEncendida(si) {
 let plan = [];
 plan = [{ min: 30, tipos: ["Líquido"] }, { min: 30, tipos: ["Líquido"] }];   // propuesta inicial: se cambia con el desplegable
 try { const g = JSON.parse(localStorage.getItem(CLAVE_PLAN) || "null"); if (g) { plan = (g.plan || []).map(a => ({ min: a.min, tipos: aLista(a.tipos || a.tipo) })); $("kNadador").value = g.nadador || ""; $("kKayakista").value = g.kayakista || ""; } } catch (e) {}
+// abierto desde el enlace de la ficha (travesía con kayak): nombres y plan ya puestos, salvo que haya una travesía en marcha
+if (location.hash.startsWith("#kayak?")) {
+  let enMarcha = null; try { enMarcha = JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) {}
+  if (!(enMarcha && !enMarcha.fin)) {
+    const q = new URLSearchParams(location.hash.slice(7));
+    if (q.get("n")) $("kNadador").value = q.get("n").slice(0, 30);
+    if (q.get("k")) $("kKayakista").value = q.get("k").slice(0, 30);
+    if (q.has("p")) plan = q.get("p").split(",").filter(Boolean).slice(0, 12).map(x => { const [m, ts] = x.split("."); return { min: MINUTOS.includes(+m) ? +m : 30, tipos: (ts || "").split("-").filter(Boolean).map(Number).filter(i => TIPOS[i]).map(i => TIPOS[i]) }; });
+    setTimeout(() => $("kayak").scrollIntoView({ behavior: "smooth" }), 400);
+  }
+}
 $("kNum").replaceChildren(...Array.from({ length: 13 }, (_, n) => opcion(n, n === 0 ? "Ninguno" : n, n === plan.length)));
-function guardarPlan() { try { localStorage.setItem(CLAVE_PLAN, JSON.stringify({ plan, nadador: $("kNadador").value.trim(), kayakista: $("kKayakista").value.trim() })); } catch (e) {} }
+function guardarPlan() { try { localStorage.setItem(CLAVE_PLAN, JSON.stringify({ plan, nadador: $("kNadador").value.trim(), kayakista: $("kKayakista").value.trim() })); } catch (e) {}  document.dispatchEvent(new Event("vixia-plan")); }
+window.vixiaPlan = () => plan.map(a => ({ min: a.min, tipos: [...a.tipos] }));
+window.vixiaPlanCodigo = () => plan.map(a => a.min + "." + a.tipos.map(x => TIPOS.indexOf(x)).join("-")).join(",");
 function pintarPlan() {
   const n = parseInt($("kNum").value, 10) || 0;
   while (plan.length < n) plan.push({ min: plan.length ? (plan[plan.length - 1].min || 30) : 30, tipos: ["Líquido"] });
@@ -1879,6 +1921,64 @@ if (t && !t.fin) { pantallaEncendida(true); const s0 = siguiente(); if (s0) { if
 document.addEventListener("visibilitychange", () => { if (!document.hidden && t && !t.fin) { pantallaEncendida(true); pintar(); } });
 pintarPlan(); pintar();
 setInterval(tic, 1000);
+}
+</script>
+<script>
+// Prepara tu sesión: tipo (entreno / travesía con kayak) y aviso de vuelta. Se guarda en este móvil.
+{
+const $ = id => document.getElementById(id);
+const CLAVE = "vixia_sesion", T_MAX = { entreno: 60, travesia: 180 };
+let s = { tipo: "entreno", vuelta: "0" };
+try { Object.assign(s, JSON.parse(localStorage.getItem(CLAVE) || "{}")); } catch (e) {}
+if (!T_MAX[s.tipo]) s.tipo = "entreno";
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(s)); } catch (e) {} };
+const tiempo = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min";
+const planTexto = () => {
+  const p = window.vixiaPlan ? window.vixiaPlan() : [];
+  if (!p.length) return "Sin avituallamientos.";
+  let acc = 0;
+  return p.map(a => "min " + (acc += a.min) + (a.tipos.length ? " (" + a.tipos.join(" + ").toLowerCase() + ")" : "")).join(" · ");
+};
+const vuelta = () => {
+  const T = +$("rT").value, D = +$("rD").value;
+  if (s.vuelta === "T") return { orden: "T" + Math.round(T / 2), txt: "Pitará a mitad de sesión (" + tiempo(Math.round(T / 2)) + "): date la vuelta." };
+  if (s.vuelta === "D") return { orden: "D" + Math.round(D / 2), txt: "Pitará a mitad de distancia (" + Math.round(D / 2) + " m): date la vuelta. Necesita el GPS del dispositivo (aún sin montar)." };
+  return { orden: "0", txt: "" };
+};
+function pintar() {
+  const trav = s.tipo === "travesia";
+  document.querySelectorAll(".sTipo button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tipo === s.tipo));
+  $("sTravesia").hidden = !trav;
+  if (+$("rT").max !== T_MAX[s.tipo]) { $("rT").max = T_MAX[s.tipo]; if ($("rT").oninput) $("rT").oninput(); }   // el navegador recorta el valor al bajar el máximo
+  const dMax = s.tipo === "travesia" ? 10000 : 3000;
+  if (+$("rD").max !== dMax) { $("rD").max = dMax; if ($("rD").oninput) $("rD").oninput(); }
+  $("sPlan").textContent = planTexto();
+  $("sNota").textContent = trav
+    ? "Con el kayak al lado manda tu tiempo personal. El máximo de la banda de temperatura del agua pasa a ser un aviso: el dispositivo pita y el kayak lo sabe, pero la sesión no se corta."
+    : "El dispositivo siempre aplica el menor entre tu tiempo personal y el máximo de la banda de temperatura del agua.";
+  $("sVuelta").value = s.vuelta;
+  $("sVueltaTxt").textContent = vuelta().txt;
+  $("sVueltaTxt").hidden = !vuelta().txt;
+}
+document.querySelectorAll(".sTipo button").forEach(b => b.onclick = () => {
+  s.tipo = b.dataset.tipo; guardar();
+  const k = $("qHayKayak");                         // una travesía va con kayak: se marca en «Quién va hoy»
+  if (s.tipo === "travesia" && k && !k.checked) { k.checked = true; k.dispatchEvent(new Event("change", { bubbles: true })); }
+  pintar(); document.dispatchEvent(new Event("change"));
+});
+$("sVuelta").onchange = () => { s.vuelta = $("sVuelta").value; guardar(); pintar(); };
+$("rT").addEventListener("input", pintar); $("rD").addEventListener("input", pintar);
+document.addEventListener("vixia-plan", () => { $("sPlan").textContent = planTexto(); });
+window.vixiaSesion = () => ({
+  tipo: s.tipo,
+  vueltaOrden: vuelta().orden,
+  ficha: [
+    ...(s.tipo === "travesia" ? ["Travesía con kayak · avituallamientos: " + planTexto()] : []),
+    ...(vuelta().txt ? ["Aviso de vuelta: " + (s.vuelta === "T" ? "a mitad de sesión (" + tiempo(Math.round(+$("rT").value / 2)) + ")" : "a mitad de distancia (" + Math.round(+$("rD").value / 2) + " m)")] : [])
+  ],
+  enlaceKayak: (n, k) => location.origin + location.pathname + "#kayak?" + new URLSearchParams({ n, k, p: window.vixiaPlanCodigo ? window.vixiaPlanCodigo() : "" }).toString()
+});
+pintar();
 }
 </script>
 <dialog class="anim-dlg" id="dlgAnim" aria-labelledby="dlgAnimTit">
