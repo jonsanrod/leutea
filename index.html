@@ -2034,7 +2034,7 @@ pintar();
   <p class="anim-nota">Vídeos explicativos con imágenes creadas con IA y datos de ejemplo. Lo marcado «En desarrollo» todavía no funciona en el dispositivo.</p>
 </dialog>
 <script>
-/* «Así funciona VIXÍA»: 7 vídeos en la carpeta videos/. Cada uno se descarga solo cuando le toca. Más la pestaña «Ejemplo real» */
+/* «Así funciona VIXÍA»: 7 vídeos, junto a este index.html. Cada uno se descarga solo cuando le toca. Más la pestaña «Ejemplo real» */
 (function(){
   var dlg=document.getElementById('dlgAnim'), marco=document.getElementById('animMarco'), barra=document.getElementById('animBarra');
   var vid=document.getElementById('animVideo'), pie=document.getElementById('animPie'), fallo=document.getElementById('animFallo'), grande=document.getElementById('animGrande');
@@ -2057,7 +2057,7 @@ pintar();
   }
   function mostrar(n){
     ejemplo(false); i=n; pieAct=''; fallo.hidden=true; grande.hidden=false;
-    var f='videos/'+ESC[n][0]; vid.poster=f+'.jpg'; vid.src=f+'.mp4'; vid.controls=quieto; vid.setAttribute('aria-label','Vídeo: '+bts[n].textContent);
+    var f=ESC[n][0]; vid.poster=f+'.jpg'; vid.src=f+'.mp4'; vid.controls=quieto; vid.setAttribute('aria-label','Vídeo: '+bts[n].textContent);
     bts.forEach(function(b,k){ b.classList.toggle('activa',k===n); b.setAttribute('aria-pressed',k===n); });
     barra.style.width='0'; rotulo(0);
     if(!quieto){ var p=vid.play(); if(p&&p.catch) p.catch(function(e){ if(e.name==='NotAllowedError') vid.controls=true; }); }   // p. ej. ahorro de batería: se ve el botón ▶
