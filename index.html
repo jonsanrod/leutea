@@ -164,13 +164,25 @@
   .anim-cab { display:flex; align-items:center; justify-content:space-between; padding:10px 12px 10px 16px; }
   .anim-cab h2 { margin:0; color:#fff; font-size:1.15rem; letter-spacing:.03em; text-transform:uppercase; }
   .anim-dlg .cerrar { width:40px; min-height:40px; padding:0; border-radius:50%; background:rgba(255,255,255,.12); color:#fff; font-size:1.4rem; line-height:1; text-transform:none; }
-  .anim-marco { position:relative; aspect-ratio:16/9; overflow:hidden; background:#0b1c33; }
+  .anim-marco { position:relative; margin:0 auto; aspect-ratio:16/9; max-height:max(180px, calc(100vh - 400px)); overflow:hidden; background:#0b1c33; }
   .anim-marco video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#0b1c33; }
-  .anim-grande { display:block; width:auto; min-height:44px; margin:4px auto 0; padding:6px 16px; font-size:.85rem; text-transform:none; border-radius:999px; color:#fff; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.35); }
   .anim-marco .fallo { position:absolute; inset:0; display:grid; place-items:center; margin:0; padding:16px; text-align:center; }
-  .anim-marco [hidden], .anim-grande[hidden] { display:none; }
-  .anim-pie { min-height:3.4em; margin:0; padding:10px 16px 0; text-align:center; font-size:1.05rem; font-weight:600; line-height:1.35; }
+  .anim-marco [hidden], .anim-escena[hidden] { display:none; }
+  .anim-pie { min-height:8.6em; padding:12px 16px 0; text-align:center; line-height:1.4; }
+  @media (min-width:700px) { .anim-pie { min-height:5.4em; } .anim-marco { max-height:max(180px, calc(100vh - 345px)); } }
+  .anim-pie b { display:block; font-size:1.1rem; }
+  .anim-pie p { margin:6px auto 0; max-width:38em; font-size:1rem; }
+  .anim-pie .quien { color:#e8ff1a; font-weight:700; }
   .anim-pie .dev { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; background:#e8ff1a; color:#0f2540; font-size:.7rem; font-weight:700; vertical-align:middle; }
+  .anim-mandos { display:flex; gap:8px; justify-content:center; padding:10px 12px 0; }
+  .anim-mandos button { width:auto; min-height:46px; padding:6px 16px; font-size:.95rem; text-transform:none; border-radius:999px; color:#fff; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.35); }
+  .anim-mandos .sig { flex:0 1 19em; background:var(--naranja); border-color:var(--naranja); font-weight:700; }
+  .anim-mandos .sig.listo { box-shadow:0 0 0 4px rgba(255,122,26,.35); }
+  .anim-escena:fullscreen { display:flex; flex-direction:column; background:#0b1c33; color:#fff; padding-bottom:10px; }
+  .anim-escena:fullscreen .anim-marco { flex:1 1 0; min-height:0; max-height:none; aspect-ratio:auto; }
+  .anim-escena:fullscreen .anim-pie { min-height:0; padding-top:6px; }
+  .anim-escena:fullscreen .anim-pie p { max-width:none; margin-top:2px; font-size:.95rem; }
+  .anim-escena:fullscreen .anim-mandos { padding-top:6px; }
   .anim-barra { height:3px; background:rgba(255,255,255,.15); } .anim-barra i { display:block; height:100%; width:0; background:var(--naranja); }
   .anim-pest { display:flex; gap:8px; padding:12px; justify-content:center; flex-wrap:wrap; }
   .anim-pest button { width:auto; min-height:36px; padding:6px 14px; font-size:.9rem; border-radius:999px; color:#cfe6ea; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); }
@@ -1988,13 +2000,15 @@ pintar();
 </script>
 <dialog class="anim-dlg" id="dlgAnim" aria-labelledby="dlgAnimTit">
   <div class="anim-cab"><h2 id="dlgAnimTit">Así funciona VIXÍA</h2><button class="cerrar" id="dlgAnimCerrar" type="button" aria-label="Cerrar">×</button></div>
+  <div class="anim-escena" id="animEscena">
   <div class="anim-marco" id="animMarco">
     <video id="animVideo" muted playsinline preload="none"></video>
     <p class="fallo" id="animFallo" hidden>No se ha podido cargar el vídeo. Revisa la conexión y vuelve a tocar la pestaña.</p>
   </div>
   <div class="anim-barra"><i id="animBarra"></i></div>
-  <p class="anim-pie" id="animPie"></p>
-  <button class="anim-grande" id="animGrande" type="button">⛶ Ver en grande</button>
+  <div class="anim-pie" id="animPie" aria-live="polite"></div>
+  <div class="anim-mandos"><button id="animOtra" type="button" aria-label="Repetir este paso" title="Repetir este paso">↺</button><button class="sig" id="animSig" type="button">Siguiente ›</button><button id="animGrande" type="button" aria-label="Ver en grande" title="Ver en grande">⛶</button></div>
+  </div>
   <div class="anim-ejemplo" id="animEjemplo" hidden>
     <div class="ej-tarj">
       <h3>Ejemplo real · travesía en Moaña · diciembre</h3>
@@ -2034,56 +2048,94 @@ pintar();
   <p class="anim-nota">Vídeos explicativos con imágenes creadas con IA y datos de ejemplo. Lo marcado «En desarrollo» todavía no funciona en el dispositivo.</p>
 </dialog>
 <script>
-/* «Así funciona VIXÍA»: 7 vídeos, junto a este index.html. Cada uno se descarga solo cuando le toca. Más la pestaña «Ejemplo real» */
+/* «Así funciona VIXÍA»: 7 vídeos, junto a este index.html. Cada uno se descarga solo cuando le toca. El vídeo se para al acabar cada paso y sigue con «Siguiente». Más la pestaña «Ejemplo real» */
 (function(){
-  var dlg=document.getElementById('dlgAnim'), marco=document.getElementById('animMarco'), barra=document.getElementById('animBarra');
-  var vid=document.getElementById('animVideo'), pie=document.getElementById('animPie'), fallo=document.getElementById('animFallo'), grande=document.getElementById('animGrande');
-  var bts=[].slice.call(document.querySelectorAll('#animPest button')), i=0, raf=0, pieAct='';
-  var quieto=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* archivo y rótulos: [segundo en que empieza, texto, 1 si está en desarrollo] */
+  var $=function(x){ return document.getElementById(x); };
+  var dlg=$('dlgAnim'), escena=$('animEscena'), marco=$('animMarco'), barra=$('animBarra'), vid=$('animVideo'), pie=$('animPie'), fallo=$('animFallo'), sig=$('animSig'), otra=$('animOtra'), grande=$('animGrande');
+  var bts=[].slice.call(document.querySelectorAll('#animPest button')), i=0, paso=0, raf=0, parado=false;
+  var quieto=window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // sin animación: se ve la imagen final de cada paso
+  var VER='?v=2';   // subir el número al cambiar un vídeo, para que el navegador no use el antiguo
+  var V='Qué hace VIXÍA', A='Qué hace la app';
+  /* vídeo, duración y pasos: [segundo en que empieza, título, quién, explicación, 1 si está en desarrollo] */
   var ESC=[
-    ['0_antes_de_salir',[[0,'1. Elige tu zona'],[2.2,'2. La app lee la previsión: marea, viento y ola'],[6.2,'3. Quién va y a qué hora'],[9.2,'4. Compártelo con quien vigila']]],
-    ['A_nadas_solo',[[0,'1. Nadas solo: VIXÍA cuenta el tiempo y mide el agua'],[3.2,'2. Tiempo cumplido: avisa a tierra',1],[6.6,'3. Tierra responde y vuelves seguro',1]]],
-    ['B_kayak',[[0,'1. El kayak no tiene que ir pegado'],[5,'2. VIXÍA y el kayak, en contacto',1]]],
-    ['F_avituallamiento',[[0,'1. El móvil avisa a quien va en kayak'],[4,'2. Le toca: líquido caliente'],[8,'3. Observa cómo está: temblor y qué dice que siente']]],
-    ['C_sos',[[0,'¿Problemas? Mantén pulsado SOS 2 segundos'],[3.5,'Suena, destella y avisa a tierra, que llama al 112',1]]],
-    ['D_tercer_tiempo',[[0,'1. Tercer Tiempo: a entrar en calor'],[3.3,'2. …y el briefing del entreno',1]]],
-    ['E_colabora',[[0,'¿Conoces una zona de nado? Ayúdanos a completar el mapa'],[3.4,'Pulsa «¿Colaboras con el proyecto?» y rellena la ficha de tu zona']]]
+    ['0_antes_de_salir',12,[
+      [0,'1. Elige tu zona',A,'Te enseña las zonas de nado guardadas, cada una con su previsión.'],
+      [2.2,'2. Mira las condiciones',A,'Lee la marea, el viento y la ola, y te lo resume en una frase.'],
+      [6.2,'3. Quién va y a qué hora',A,'Apunta quién nada, quién acompaña en kayak y la hora de entrada.'],
+      [9.2,'4. Compártelo con quien vigila',A,'Prepara un mensaje con la zona y la hora de salida para quien se queda en tierra.']]],
+    ['A_nadas_solo',10,[
+      [0,'1. Estás nadando',V,'Cuenta los minutos que llevas en el agua y mide su temperatura.'],
+      [3.2,'2. Se cumple tu tiempo',V,'Pita y destella para que lo notes, y envía el aviso por radio al móvil de quien vigila.',1],
+      [6.6,'3. Sales del agua',V,'Recibe la respuesta de tierra, y al salir les avisa de que ya estás fuera.',1]]],
+    ['B_kayak',10,[
+      [0,'1. El kayak no tiene que ir pegado',V,'Envía por radio al kayak tu tiempo y la temperatura del agua, y recibe su respuesta.',1],
+      [5,'2. Se cumple tu tiempo',V,'Avisa a la vez a quien nada y al kayak, que contesta que se acerca.',1]]],
+    ['F_avituallamiento',13,[
+      [0,'1. Se acerca el avituallamiento',A,'Avisa en el móvil a quien va en kayak dos minutos antes, para que lo prepare.'],
+      [4,'2. Le toca: líquido caliente',A,'Avisa a la hora prevista. Al pulsar «Hecho», lo apunta y calcula el siguiente.'],
+      [8,'3. Observa cómo está',A,'Pregunta por el temblor y por lo que dice que siente. Si hay señales de frío, avisa de que hay que vigilarlo de cerca.']]],
+    ['C_sos',10,[
+      [0,'1. ¿Problemas? Mantén pulsado SOS',V,'Espera a que lo mantengas 2 segundos, para no dar la alarma por error.',1],
+      [3.5,'2. Se activa el SOS',V,'Pita, destella y envía tu posición por radio a tierra.',1],
+      [6,'3. Tierra recibe el SOS','Qué hace tierra','Ve el aviso con tu posición en el móvil y llama al 112.',1]]],
+    ['D_tercer_tiempo',11,[
+      [0,'1. Tercer Tiempo: a entrar en calor','Qué haces tú','Abrígate y toma algo caliente: el cuerpo sigue enfriándose un rato después de salir.'],
+      [3.3,'2. El briefing del entreno',A,'Compara tu ritmo y tu tiempo en el agua con los de otro día.',1]]],
+    ['E_colabora',9,[
+      [0,'1. ¿Conoces una zona de nado?',A,'Reúne en un mapa las zonas que ya tienen información.'],
+      [3.4,'2. Ayúdanos a completar el mapa','Qué haces tú','Pulsa «¿Colaboras con el proyecto?» en la portada y rellena la ficha de tu zona.']]]
   ];
-  function rotulo(t){
-    var c=ESC[i][1], k=0; c.forEach(function(x,n){ if(t>=x[0]) k=n; });
-    if(pieAct===i+'-'+k) return; pieAct=i+'-'+k; pie.textContent=c[k][1];
-    if(c[k][2]){ var d=document.createElement('span'); d.className='dev'; d.textContent='EN DESARROLLO'; pie.appendChild(document.createTextNode(' ')); pie.appendChild(d); }
+  function pasos(){ return ESC[i][2]; }
+  function ultimo(){ return paso>=pasos().length-1; }
+  function fin(){ return ultimo()?ESC[i][1]-.05:pasos()[paso+1][0]-.5; }   // justo antes de que el rótulo del vídeo se apague
+  function pintar(){
+    var p=pasos()[paso], b=document.createElement('b'), t=document.createElement('p'), q=document.createElement('span');
+    b.textContent=p[1]; if(p[4]){ var d=document.createElement('span'); d.className='dev'; d.textContent='EN DESARROLLO'; b.appendChild(document.createTextNode(' ')); b.appendChild(d); }
+    q.className='quien'; q.textContent=p[2]+': '; t.appendChild(q); t.appendChild(document.createTextNode(p[3]));
+    pie.textContent=''; pie.appendChild(b); pie.appendChild(t);
+    sig.textContent=!ultimo()?'Siguiente ›':(i<ESC.length-1?'Siguiente: '+bts[i+1].textContent+' ›':'↺ Volver al principio');
   }
+  function listo(v){ parado=v; sig.classList.toggle('listo',v); }
+  function arrancar(){ if(quieto){ vid.currentTime=fin(); return; } var p=vid.play(); if(p&&p.catch) p.catch(function(e){ if(e.name==='NotAllowedError') vid.controls=true; }); }   // p. ej. ahorro de batería: se ve el botón ▶
+  function ir(k,salta){ paso=k; listo(false); pintar(); if(salta) vid.currentTime=pasos()[k][0]; arrancar(); }
   function mostrar(n){
-    ejemplo(false); i=n; pieAct=''; fallo.hidden=true; grande.hidden=false;
-    var f=ESC[n][0]; vid.poster=f+'.jpg'; vid.src=f+'.mp4'; vid.controls=quieto; vid.setAttribute('aria-label','Vídeo: '+bts[n].textContent);
+    ejemplo(false); i=n; fallo.hidden=true; vid.controls=false;
+    vid.poster=ESC[n][0]+'.jpg'+VER; vid.src=ESC[n][0]+'.mp4'+VER; if(quieto) vid.preload='auto'; vid.setAttribute('aria-label','Vídeo: '+bts[n].textContent);
     bts.forEach(function(b,k){ b.classList.toggle('activa',k===n); b.setAttribute('aria-pressed',k===n); });
-    barra.style.width='0'; rotulo(0);
-    if(!quieto){ var p=vid.play(); if(p&&p.catch) p.catch(function(e){ if(e.name==='NotAllowedError') vid.controls=true; }); }   // p. ej. ahorro de batería: se ve el botón ▶
+    barra.style.width='0'; ir(0);
   }
-  function paso(){ if(i<ESC.length&&vid.duration){ barra.style.width=(vid.currentTime/vid.duration*100)+'%'; rotulo(vid.currentTime); } raf=requestAnimationFrame(paso); }
+  function siguiente(){ if(ultimo()) mostrar((i+1)%ESC.length); else ir(paso+1,!parado); }   // si aún no ha acabado el paso, salta al siguiente
+  function vigila(){
+    if(i<ESC.length&&vid.getAttribute('src')){
+      barra.style.width=Math.min(100,vid.currentTime/ESC[i][1]*100)+'%';
+      if(!parado&&!vid.seeking&&vid.currentTime>=fin()){ vid.pause(); listo(true); }
+    }
+    raf=requestAnimationFrame(vigila);
+  }
   function parar(){ cancelAnimationFrame(raf); vid.pause(); vid.removeAttribute('src'); vid.load(); }
-  function abrir(){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); mostrar(0); cancelAnimationFrame(raf); raf=requestAnimationFrame(paso); }
+  function abrir(){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); mostrar(0); cancelAnimationFrame(raf); raf=requestAnimationFrame(vigila); }
   function cerrar(){ if(dlg.open&&dlg.close) dlg.close(); else { dlg.removeAttribute('open'); parar(); } }
-  vid.addEventListener('ended',function(){ if(!quieto&&i<ESC.length) mostrar((i+1)%ESC.length); });
-  vid.addEventListener('error',function(){ if(vid.getAttribute('src')){ fallo.hidden=false; grande.hidden=true; } });
-  function pantalla(){
-    var f=marco.requestFullscreen||marco.webkitRequestFullscreen;
+  vid.addEventListener('play',function(){ if(parado&&!ultimo()){ paso++; listo(false); pintar(); } });   // ▶ del reproductor del iPhone
+  vid.addEventListener('ended',function(){ if(i<ESC.length&&ultimo()) listo(true); });
+  vid.addEventListener('error',function(){ if(vid.getAttribute('src')) fallo.hidden=false; });
+  sig.addEventListener('click',siguiente);
+  otra.addEventListener('click',function(){ ir(paso,true); });
+  marco.addEventListener('click',function(){ if(!vid.controls&&parado) siguiente(); });   // tocar el vídeo parado también sigue
+  grande.addEventListener('click',function(){
+    var f=escena.requestFullscreen||escena.webkitRequestFullscreen;
     if(document.fullscreenElement){ document.exitFullscreen(); return; }
-    if(f){ var p=f.call(marco); if(p&&p.then) p.then(function(){ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){}); }
+    if(f){ var p=f.call(escena); if(p&&p.then) p.then(function(){ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){}); }
     else if(vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();   // iPhone
-  }
-  grande.addEventListener('click',pantalla);
-  marco.addEventListener('click',function(){ if(!vid.controls) pantalla(); });   // tocar el vídeo: entrar o salir de pantalla completa
-  document.getElementById('btnComoFunciona').addEventListener('click',abrir);
-  document.getElementById('dlgAnimCerrar').addEventListener('click',cerrar);
+  });
+  document.addEventListener('fullscreenchange',function(){ var g=!!document.fullscreenElement; grande.textContent=g?'✕':'⛶'; grande.setAttribute('aria-label',g?'Salir de pantalla completa':'Ver en grande'); grande.title=g?'Salir':'Ver en grande'; });
+  $('btnComoFunciona').addEventListener('click',abrir);
+  $('dlgAnimCerrar').addEventListener('click',cerrar);
   dlg.addEventListener('close',parar);
   dlg.addEventListener('click',function(e){ if(e.target===dlg) cerrar(); });   // pulsar fuera cierra
   bts.forEach(function(b,k){ b.addEventListener('click',function(){ if(k>=ESC.length) verEjemplo(k); else mostrar(k); }); });
   /* pestaña «Ejemplo real»: travesía de Moaña (dic 2026), tramos de 500 m calculados del archivo del reloj, sin GPS */
   var ejPanel=document.getElementById('animEjemplo'), ejHecho=false;
-  function ejemplo(ver){ ejPanel.hidden=!ver; marco.hidden=ver; barra.parentNode.hidden=ver; pie.hidden=ver; grande.hidden=ver; }
+  function ejemplo(ver){ ejPanel.hidden=!ver; escena.hidden=ver; }
   function verEjemplo(k){
     vid.pause(); i=k; ejemplo(true);
     bts.forEach(function(b,j){ b.classList.toggle('activa',j===k); b.setAttribute('aria-pressed',j===k); });
