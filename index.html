@@ -514,21 +514,21 @@ document.body.dataset.vista = vistaDeHash();
   <section class="tarjeta" id="quien">
     <h2>Quién va hoy</h2>
     <form id="qForm" autocomplete="off">
-      <label class="campo">Nadador o nadadora<input id="qNado" list="qLista" maxlength="30" required></label>
+      <label class="campo">Nadador o nadadora<input id="qNado" list="qNadoLista" maxlength="30" required></label>
       <p class="encontrado" id="qNadoInfo" hidden></p>
       <label class="casilla"><input type="checkbox" id="qHayKayak">Va alguien en kayak</label>
       <div id="qKayakCaja" hidden>
-        <label class="campo">Kayakista<input id="qKayak" list="qLista" maxlength="30"></label>
+        <label class="campo">Kayakista<input id="qKayak" list="qKayakLista" maxlength="30"></label>
         <p class="encontrado" id="qKayakInfo" hidden></p>
       </div>
       <label class="casilla"><input type="checkbox" id="qHayTierra">Hay alguien de apoyo en tierra</label>
       <div id="qTierraCaja" hidden>
-        <label class="campo">Apoyo en tierra<input id="qTierra" list="qLista" maxlength="30"></label>
+        <label class="campo">Apoyo en tierra<input id="qTierra" list="qTierraLista" maxlength="30"></label>
         <p class="encontrado" id="qTierraInfo" hidden></p>
       </div>
       <label class="campo" style="margin-top:8px">Hora de entrada al agua<input type="time" id="qHora" required></label>
       <label class="campo">Enlace de seguimiento <small>(opcional: Garmin LiveTrack u otro)</small><input id="qEnlace" type="url" inputmode="url" maxlength="400" placeholder="https://"></label>
-      <datalist id="qLista"></datalist>
+      <datalist id="qNadoLista"></datalist><datalist id="qKayakLista"></datalist><datalist id="qTierraLista"></datalist>
       <p class="vieja" id="qSolo" hidden>⚠ Nadie te acompaña ni vigila. Mejor no salir solo; si sales, manda la ficha a alguien antes de entrar.</p>
       <br>
       <button class="teal" type="submit">Crear ficha de salida</button>
@@ -768,22 +768,30 @@ document.body.dataset.vista = vistaDeHash();
   </div>
   <div class="vista" data-v="perfiles">
   <section class="tarjeta" id="perfiles">
-    <h2>Tu perfil y los de tu grupo</h2>
-    <p style="margin:0 0 8px">Un perfil por persona, y sirve para nadar, ir en kayak o vigilar. <b>Se guardan solo en este dispositivo.</b></p>
+    <h2>Tu perfil</h2>
+    <p style="margin:0 0 8px">Puedes nadar, ir en kayak y vigilar desde tierra: marca todo lo que hagas, sin elegir una sola cosa.</p>
+    <div class="sBanda" style="margin:0 0 12px"><b>🔒 Solo se ve aquí.</b> Tus datos se quedan en este móvil u ordenador: no se envían a nadie, tampoco a VIXÍA. Quien abra la app en otro aparato no los ve. Solo salen si tú compartes una ficha de salida.</div>
     <div id="pLista"></div>
     <br>
     <button class="navy" id="pNuevo">Crear perfil</button>
     <form id="pForm" autocomplete="off" hidden>
       <br>
       <label class="campo">Nombre<input id="pNombre" maxlength="30" required></label>
+      <fieldset class="pNada">
+        <legend>Qué haces</legend>
+        <p class="hora" style="margin:0 0 4px">Marca una, dos o las tres.</p>
+        <label class="casilla"><input type="checkbox" id="pNado">Nado</label>
+        <label class="casilla"><input type="checkbox" id="pKayak">Acompaño en kayak</label>
+        <label class="casilla"><input type="checkbox" id="pTierra">Doy apoyo desde tierra</label>
+      </fieldset>
       <label class="campo">Teléfono <small>(opcional)</small><input id="pTel" type="tel" maxlength="20"></label>
       <label class="campo">Avisar en caso de problema <small>(opcional: nombre y teléfono)</small><input id="pAviso" maxlength="60"></label>
       <label class="campo">Cómo se te ve en el agua <small>(gorro, boya, color del kayak)</small><input id="pColor" maxlength="60"></label>
-      <fieldset class="pNada">
-        <legend>Si nadas</legend>
+      <fieldset class="pNada" id="pSiNadas" hidden>
+        <legend>Cuando nadas</legend>
         <label class="campo">Qué distancias preparas
           <select id="pTipo" class="kSel">
-            <option value="">No nado, o prefiero no decirlo</option>
+            <option value="">Prefiero no decirlo</option>
             <option value="corta">Corta · hasta 3 km</option>
             <option value="media">Media · de 3 a 5 km</option>
             <option value="larga">Larga · hasta 10 km</option>
@@ -802,7 +810,8 @@ document.body.dataset.vista = vistaDeHash();
       <button class="enlace" type="button" id="pCancelar">Cancelar</button>
     </form>
     <p class="hora" id="pEstado" role="status"></p>
-    <p class="nota">Guarda solo datos de quien te haya dado permiso. Si borras los datos del navegador, se pierden los perfiles.</p>
+    <p class="nota">Guarda solo datos de quien te haya dado permiso. Si borras los datos del navegador, se pierden los perfiles. Si compartes este aparato, quien lo use puede abrirlos.</p>
+    <button class="enlace" type="button" id="pBorrarTodo" hidden>Borrar todos los perfiles de este aparato</button>
   </section>
   </div>
   <div class="vista" data-v="dispositivo">
@@ -1444,7 +1453,7 @@ const banda = temp => BANDAS_P.findIndex(b => temp >= b[0]);
 // tiempo máximo de un perfil a una temperatura. Los perfiles antiguos tenían un solo tiempo (t): ahí solo acorta
 function maximo(p, temp) { const k = banda(temp), b = BANDAS_P[k]; const propio = p?.tb ? p.tb[k] : p?.t ? Math.min(p.t, b[2]) : null; return { k, min: propio || b[2], partida: b[2], texto: b[1], propio: !!propio && propio !== b[2], sinFrio: !!p?.tipo && k >= 2 && !p.frio }; }
 BANDAS_P.forEach((b, k) => { const l = document.createElement("label"), x = document.createElement("select"); x.id = "pT" + k; x.className = "kSel";
-  x.append(...b[3].map(m => new Option(tiempo(m) + (m === b[2] ? " · de partida" : ""), m))); l.append(b[1], x); $(k < 2 ? "pBandas" : "pBandasFrio").append(l); x.onchange = verNada; });
+  x.append(...b[3].map(m => new Option(tiempo(m), m))); l.append(b[1], x); $(k < 2 ? "pBandas" : "pBandasFrio").append(l); x.onchange = verNada; });
 function verNada() {
   $("pNadaCaja").hidden = !$("pTipo").value; $("pBandasFrio").hidden = !$("pFrio").checked;
   const pasa = BANDAS_P.filter((b, k) => (k < 2 || $("pFrio").checked) && +$("pT" + k).value > b[2]).length > 0;
@@ -1453,13 +1462,24 @@ function verNada() {
 $("pFrio").onchange = verNada;
 $("pTipo").onchange = () => { const t = TIPOS_N[$("pTipo").value]; if (t) $("pD").value = t[1]; verNada(); };
 const PAPELES = [["qNado", null], ["qKayak", "qHayKayak"], ["qTierra", "qHayTierra"]];
+// una persona puede tener varios papeles. Los perfiles antiguos no los tenían: si guardaban tiempos o distancia, nadan
+const PAPEL = { nado: ["pNado", "nada"], kayak: ["pKayak", "kayak"], tierra: ["pTierra", "apoyo en tierra"] };
+const papeles = p => Array.isArray(p?.papeles) ? p.papeles.filter(x => PAPEL[x]) : p?.tipo || p?.t || p?.d ? ["nado"] : [];
+$("pNado").onchange = () => { $("pSiNadas").hidden = !$("pNado").checked; };
+$("pBorrarTodo").onclick = () => {
+  if (!confirm("¿Borrar todos los perfiles guardados en este aparato? No se pueden recuperar.")) return;
+  perfiles = []; cerrar(); guardar("perfiles", perfiles); pintarPerfiles(); document.dispatchEvent(new Event("vixia-agua")); $("pEstado").textContent = "Perfiles borrados de este aparato.";
+};
 
 function pintarPerfiles() {
   perfiles.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-  $("qLista").replaceChildren(...perfiles.map(p => new Option("", p.nombre)));
+  // en cada hueco se propone a quien tiene ese papel, y a quien no ha marcado ninguno
+  Object.keys(PAPEL).forEach((x, k) => $(PAPELES[k][0] + "Lista").replaceChildren(...perfiles.filter(p => !papeles(p).length || papeles(p).includes(x)).map(p => new Option("", p.nombre))));
+  $("pBorrarTodo").hidden = !perfiles.length;
   $("pLista").replaceChildren(...perfiles.map(p => {
     const d = document.createElement("div"), n = document.createElement("span"), b = document.createElement("span");
-    d.className = "persona"; n.textContent = p.nombre; n.style.fontWeight = "600"; b.style.whiteSpace = "nowrap";
+    d.className = "persona"; n.textContent = p.nombre; n.style.fontWeight = "600";
+    const sm = document.createElement("small"); sm.style.cssText = "display:block;font-weight:400;color:#4a5a66"; sm.textContent = papeles(p).map(x => PAPEL[x][1]).join(" · ") || "sin papel marcado"; n.append(sm); b.style.whiteSpace = "nowrap";
     const boton = (texto, accion) => { const x = document.createElement("button"); x.className = "enlace"; x.type = "button"; x.textContent = texto; x.setAttribute("aria-label", texto + " el perfil de " + p.nombre); x.onclick = accion; return x; };
     b.append(boton("Editar", () => abrir(p)), "\u00a0\u00a0\u00a0", boton("Borrar", () => {
       if (!confirm("¿Borrar el perfil de " + p.nombre + "?")) return;
@@ -1472,6 +1492,10 @@ function pintarPerfiles() {
 
 function abrir(p, nombre = "") {
   editando = p; $("pForm").hidden = false; $("pNuevo").hidden = true; $("pEstado").textContent = "";
+  // desde «Quién va hoy», ya viene marcado el papel del hueco que se estaba rellenando
+  const suyos = p ? papeles(p) : volverA ? [Object.keys(PAPEL)[PAPELES.findIndex(x => x[0] === volverA)]] : [];
+  for (const x in PAPEL) $(PAPEL[x][0]).checked = suyos.includes(x);
+  $("pSiNadas").hidden = !$("pNado").checked;
   $("pNombre").value = p ? p.nombre : nombre; $("pTel").value = p?.tel || ""; $("pAviso").value = p?.aviso || "";
   $("pColor").value = p?.color || ""; $("pTipo").value = p?.tipo || (p?.t || p?.d ? "corta" : ""); $("pD").value = p?.d ? p.d / 1000 : "";
   $("pFrio").checked = !!p?.frio; BANDAS_P.forEach((b, k) => { const m = p?.tb ? p.tb[k] : p?.t ? Math.min(p.t, b[2]) : b[2]; if (![...$("pT" + k).options].some(o => +o.value === m)) $("pT" + k).add(new Option(tiempo(m), m)); $("pT" + k).value = m; }); verNada();
@@ -1483,7 +1507,7 @@ $("pNuevo").onclick = () => { volverA = null; abrir(null); };
 $("pCancelar").onclick = () => { cerrar(); if (volverA) { volverA = null; location.hash = "#quien"; } };
 $("pForm").onsubmit = e => {
   e.preventDefault();
-  const p = { nombre: $("pNombre").value.trim(), tel: $("pTel").value.trim(), aviso: $("pAviso").value.trim(), color: $("pColor").value.trim(), ...($("pTipo").value ? { tipo: $("pTipo").value, d: Math.round($("pD").value * 1000) || null, frio: $("pFrio").checked, tb: BANDAS_P.map((b, k) => k < 2 || $("pFrio").checked ? +$("pT" + k).value : b[2]) } : {}) };
+  const p = { nombre: $("pNombre").value.trim(), tel: $("pTel").value.trim(), aviso: $("pAviso").value.trim(), color: $("pColor").value.trim(), papeles: Object.keys(PAPEL).filter(x => $(PAPEL[x][0]).checked), ...($("pNado").checked && $("pTipo").value ? { tipo: $("pTipo").value, d: Math.round($("pD").value * 1000) || null, frio: $("pFrio").checked, tb: BANDAS_P.map((b, k) => k < 2 || $("pFrio").checked ? +$("pT" + k).value : b[2]) } : {}) };
   if (!p.nombre) return;
   const otro = buscar(p.nombre);
   if (otro && otro !== editando) { $("pEstado").textContent = "⚠ Ya hay un perfil con ese nombre. Usa otro, por ejemplo con la inicial del apellido."; return; }
@@ -1501,7 +1525,7 @@ function pintarInfo(id) {
   info.hidden = !nombre.trim();
   if (info.hidden) return;
   if (p) {
-    const datos = [p.color, p.tel, id === "qNado" && TIPOS_N[p.tipo] ? TIPOS_N[p.tipo][0] : "", id === "qNado" && p.d ? "hasta " + (p.d / 1000).toLocaleString("es-ES") + " km" : "", id === "qNado" && window.vixiaAgua && (p.tb || p.t) ? "con el agua de hoy, máx. " + tiempo(maximo(p, window.vixiaAgua.temp).min) : ""].filter(Boolean);
+    const datos = [p.color, p.tel ? "teléfono guardado" : "", id === "qNado" && TIPOS_N[p.tipo] ? TIPOS_N[p.tipo][0] : "", id === "qNado" && p.d ? "hasta " + (p.d / 1000).toLocaleString("es-ES") + " km" : "", id === "qNado" && window.vixiaAgua && (p.tb || p.t) ? "con el agua de hoy, máx. " + tiempo(maximo(p, window.vixiaAgua.temp).min) : ""].filter(Boolean);
     info.textContent = "✓ Perfil de " + p.nombre + (datos.length ? ": " + datos.join(" · ") : "");
   } else {
     const b = document.createElement("button"); b.type = "button"; b.className = "enlace"; b.textContent = "Crear perfil";
@@ -1517,7 +1541,7 @@ function limites(p) {
   document.dispatchEvent(new Event("vixia-agua"));
 }
 // quién nada hoy: el de la ficha o, si solo hay un perfil que nade, ese
-window.vixiaLimite = temp => { const n = $("qNado").value.trim(), nadan = perfiles.filter(p => p.tipo || p.t), p = n ? buscar(n) : nadan.length === 1 ? nadan[0] : null; return { nombre: p?.nombre || "", d: p?.d || null, ...maximo(p, temp) }; };
+window.vixiaLimite = temp => { const n = $("qNado").value.trim(), nadan = perfiles.filter(p => papeles(p).includes("nado")), p = n ? buscar(n) : nadan.length === 1 ? nadan[0] : null; return { nombre: p?.nombre || "", d: p?.d || null, ...maximo(p, temp) }; };
 
 function enlaceTierra(d) { return location.origin + location.pathname + "#tierra?" + new URLSearchParams(Object.entries(d).filter(([, v]) => v !== "" && v != null)).toString(); }
 function ficha() {
@@ -2168,7 +2192,7 @@ function estado() {
   if (num("mViento")) partes.push("viento " + $("mViento").textContent.trim() + " km/h");
   if (partes.length && !$("zona").disabled) pon("e_tiempo", zona.textContent.trim() + ": " + partes.join(", ") + (visto("mVieja") ? " (dato antiguo)" : ""));
   let n = 0; try { n = (JSON.parse(localStorage.getItem("perfiles")) || []).length; } catch (e) {}
-  pon("e_perfiles", n ? n + (n === 1 ? " guardado" : " guardados") + " en este móvil" : "Créalo: se guarda solo aquí");
+  pon("e_perfiles", n ? n + (n === 1 ? " guardado" : " guardados") + " en este aparato" : "Nado, kayak o apoyo en tierra");
   const on = $("punto").classList.contains("on"); pon("e_dispositivo", on ? $("txtEstado").textContent : "Conéctalo y mira cómo es"); $("faltaConectar").hidden = on;
   // lo que está en marcha se avisa en todas las pantallas
   const m = [];
