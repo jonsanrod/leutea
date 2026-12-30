@@ -343,6 +343,13 @@
     .accesos:has(> :nth-child(2):last-child) { grid-template-columns:repeat(2, minmax(0,1fr)); }
     .acceso.ancho { grid-column:span 2; }
   }
+  .pNada { border:2px solid #d5e0e6; border-radius:12px; padding:6px 14px 12px; margin:0 0 14px; }
+  .pNada legend { padding:0 6px; font:700 1rem Oswald, system-ui, sans-serif; text-transform:uppercase; color:var(--navy); }
+  .pBandas label { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:center; gap:10px; margin-bottom:8px; font-weight:600; }
+  .pBandas select { margin:0; }
+  .pNada .casilla small { font-weight:400; color:#4a5a66; }
+  .sBanda { border-radius:10px; padding:10px 12px; margin:14px 0 0; background:#e8f4f4; border-left:5px solid var(--teal); font-size:.95rem; }
+  .sBanda.pasa { background:#fff4e5; border-left-color:var(--naranja); }
 </style>
 <!-- Visitas sin cookies (GoatCounter): solo cuenta visitas y botones, no identifica a nadie -->
 <script data-goatcounter="https://vixia.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -463,8 +470,8 @@ document.body.dataset.vista = vistaDeHash();
   <section class="tarjeta">
     <h2>Prepara tu sesión</h2>
     <div class="sTipo" role="group" aria-label="Tipo de sesión">
-      <button type="button" data-tipo="entreno" aria-pressed="true"><b>Entreno</b><small>solo o con alguien en tierra · hasta 60 min</small></button>
-      <button type="button" data-tipo="travesia" aria-pressed="false"><b>Travesía con kayak</b><small>más larga, con avituallamientos · hasta 3 h y 10 km</small></button>
+      <button type="button" data-tipo="entreno" aria-pressed="true"><b>Entreno</b><small>solo o con alguien en tierra · hasta 3 h y 10 km</small></button>
+      <button type="button" data-tipo="travesia" aria-pressed="false"><b>Travesía con kayak</b><small>con avituallamientos · hasta 16 h y 50 km</small></button>
     </div>
     <div class="sCaja" id="sTravesia" hidden>
       <b>Avituallamientos</b>
@@ -479,21 +486,22 @@ document.body.dataset.vista = vistaDeHash();
     </div>
 
     <div class="ajuste">
-      <div class="ajuste-cab"><span>Tiempo máximo personal</span><span class="cifra" id="lT">30 min</span></div>
-      <input type="range" id="rT" min="5" max="60" step="5" value="30" aria-label="Tiempo máximo en minutos">
+      <div class="ajuste-cab"><span>Tiempo máximo de hoy</span><span class="cifra" id="lT">30 min</span></div>
+      <input type="range" id="rT" min="5" max="180" step="5" value="30" aria-label="Tiempo máximo en minutos">
     </div>
     <div class="ajuste">
-      <div class="ajuste-cab"><span>Distancia máxima</span><span class="cifra" id="lD">400 m</span></div>
-      <input type="range" id="rD" min="100" max="3000" step="50" value="400" aria-label="Distancia máxima en metros">
+      <div class="ajuste-cab"><span>Distancia de hoy</span><span class="cifra" id="lD">400 m</span></div>
+      <input type="range" id="rD" min="100" max="10000" step="100" value="400" aria-label="Distancia máxima en metros">
     </div>
-    <label class="campo">Aviso de vuelta
+    <div class="sBanda" id="sBanda" aria-live="polite" hidden></div>
+    <label class="campo" style="margin-top:14px">Aviso de vuelta
       <select id="sVuelta" class="kSel">
         <option value="0">Sin aviso</option>
         <option value="T">A la mitad del tiempo</option>
         <option value="D">A la mitad de la distancia</option>
       </select></label>
     <p class="hora" id="sVueltaTxt" style="margin-top:-6px"></p>
-    <p class="nota" id="sNota">El dispositivo siempre aplica el menor entre tu tiempo personal y el máximo de la banda de temperatura del agua.</p>
+    <p class="nota" id="sNota">El dispositivo aplica de momento el menor entre este tiempo y el de la tabla para la temperatura del agua: 60, 30, 20 o 15 min.</p>
     <p class="hora"><span class="etiqueta">En desarrollo</span> El tipo de sesión y el aviso de vuelta los aprenderá el dispositivo en la próxima versión de su programa.</p>
     <p class="hora"><a href="#frio">Cómo elegir tu tiempo máximo</a></p>
     <br>
@@ -543,9 +551,11 @@ document.body.dataset.vista = vistaDeHash();
         <tr><th scope="row">15 °C o más</th><td>60 min</td></tr>
         <tr><th scope="row">De 10 a 15 °C</th><td>30 min</td></tr>
         <tr><th scope="row">De 5 a 10 °C</th><td>20 min</td></tr>
-        <tr><th scope="row">Menos de 5 °C</th><td>15 min</td></tr>
+        <tr><th scope="row">Menos de 5 °C (helada)</th><td>15 min</td></tr>
       </tbody>
     </table>
+    <p>Si preparas distancias largas, tus tiempos serán otros: guárdalos para cada temperatura en <a href="#perfiles">Tu perfil</a>.</p>
+    <p class="hora" style="margin-bottom:12px">La natación en aguas heladas se define oficialmente a 5 °C o menos (<a href="https://internationaliceswimming.com/wp-content/uploads/2021/09/IISA-Swimming-Rules-and-Regulations-Oct-2021.pdf" target="_blank" rel="noopener">IISA</a>). En competición de aguas abiertas el mínimo es de 16 °C, con neopreno obligatorio por debajo de 18 °C (<a href="https://cdn.rfen.es/sectionFiles/1776244563_9809.pdf" target="_blank" rel="noopener">reglamento, RFEN</a>).</p>
     <p class="vieja">Consulta con un especialista antes de nadar en aguas frías y enséñale también tus registros antes de alargar tus tiempos.</p>
     <details>
       <summary>Cuándo salir ya</summary>
@@ -575,7 +585,7 @@ document.body.dataset.vista = vistaDeHash();
       </ul>
       <p>Los tiempos de la tabla y el paso de 5 minutos son márgenes prudentes de VIXÍA, no cifras de un estudio.</p>
     </details>
-    <p class="nota">De momento el dispositivo no alarga los tiempos de la tabla: tu límite personal solo puede acortarlos.</p>
+    <p class="nota">De momento el dispositivo no alarga los tiempos de la tabla: tu tiempo personal, si es más largo, sirve para preparar la sesión y la ficha, pero no cambia sus avisos.</p>
     <p class="hora">Fuentes: <a href="https://pure.port.ac.uk/ws/portalfiles/portal/58597102/Cold_water_therapies_minimising_risks.pdf" target="_blank" rel="noopener">Universidad de Portsmouth</a>, <a href="https://www.outdoorswimmingsociety.com/risks-cold-water/" target="_blank" rel="noopener">Outdoor Swimming Society</a>, <a href="https://rnli.org/safety/choose-your-activity/open-water-swimming" target="_blank" rel="noopener">RNLI</a> (en inglés).</p>
   </section>
   </div>
@@ -670,7 +680,7 @@ document.body.dataset.vista = vistaDeHash();
       <label class="campo">Zona<input id="tZona" maxlength="60" placeholder="Playa o zona"></label>
       <label class="campo">Cómo se le ve <small>(gorro, boya)</small><input id="tColor" maxlength="60"></label>
       <label class="campo">Hora de entrada<input id="tHora" type="time"></label>
-      <label class="campo">Tiempo máximo en el agua (min)<input id="tMax" type="number" min="5" max="300" step="5" value="30"></label>
+      <label class="campo">Tiempo máximo en el agua (min)<input id="tMax" type="number" min="5" max="960" step="5" value="30"></label>
       <label class="campo">Si no ha salido, avisarme a los
         <select id="tMargen" class="kSel"><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option><option value="20">20 min</option></select></label>
       <label class="campo">Enlace de seguimiento <small>(opcional)</small><input id="tEnlace" type="url" inputmode="url" maxlength="400" placeholder="https://livetrack.garmin.com/…"></label>
@@ -769,8 +779,25 @@ document.body.dataset.vista = vistaDeHash();
       <label class="campo">Teléfono <small>(opcional)</small><input id="pTel" type="tel" maxlength="20"></label>
       <label class="campo">Avisar en caso de problema <small>(opcional: nombre y teléfono)</small><input id="pAviso" maxlength="60"></label>
       <label class="campo">Cómo se te ve en el agua <small>(gorro, boya, color del kayak)</small><input id="pColor" maxlength="60"></label>
-      <label class="campo">Si nadas: tiempo máximo personal <small>(5 a 60 min)</small><input id="pT" type="number" inputmode="numeric" min="5" max="60" step="5"></label>
-      <label class="campo">Si nadas: distancia máxima <small>(100 a 3000 m)</small><input id="pD" type="number" inputmode="numeric" min="100" max="3000" step="50"></label>
+      <fieldset class="pNada">
+        <legend>Si nadas</legend>
+        <label class="campo">Qué distancias preparas
+          <select id="pTipo" class="kSel">
+            <option value="">No nado, o prefiero no decirlo</option>
+            <option value="corta">Corta · hasta 3 km</option>
+            <option value="media">Media · de 3 a 5 km</option>
+            <option value="larga">Larga · hasta 10 km</option>
+            <option value="ultra">Ultradistancia · más de 10 km</option>
+          </select></label>
+        <div id="pNadaCaja" hidden>
+          <label class="campo">Distancia máxima <small>(km)</small><input id="pD" type="number" inputmode="decimal" min="0.1" max="100" step="0.1"></label>
+          <p class="hora" style="margin:0 0 10px"><b>Tu tiempo máximo según el agua.</b> El de partida es prudente. Súbelo solo si ya lo has nadado a esa temperatura.</p>
+          <div class="pBandas" id="pBandas"></div>
+          <label class="casilla"><input type="checkbox" id="pFrio"><span>Nado también en agua muy fría o helada <small>(menos de 10 °C)</small></span></label>
+          <div class="pBandas" id="pBandasFrio" hidden></div>
+          <p class="vieja" id="pAvisoT" hidden></p>
+        </div>
+      </fieldset>
       <button class="teal" type="submit">Guardar perfil</button>
       <button class="enlace" type="button" id="pCancelar">Cancelar</button>
     </form>
@@ -914,8 +941,8 @@ async function conectar() {
   }
 }
 
-$("rT").oninput = () => $("lT").textContent = $("rT").value + " min";
-$("rD").oninput = () => $("lD").textContent = $("rD").value + " m";
+$("rT").oninput = () => { const m = +$("rT").value; $("lT").textContent = m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min"; };
+$("rD").oninput = () => { const d = +$("rD").value; $("lD").textContent = d >= 1000 ? (d / 1000).toLocaleString("es-ES") + " km" : d + " m"; };
 document.querySelectorAll(".presets button").forEach(b => b.onclick = () => {
   $("rT").value = b.dataset.t; $("rD").value = b.dataset.d;
   $("rT").oninput(); $("rD").oninput();
@@ -966,6 +993,7 @@ function pintarAgua() {
     if (!cerca || dif < cerca.dif) cerca = { dif, temp: h.temp };
   }
   const vale = cerca && cerca.dif <= 90 * 60000;   // solo si hay previsión para esta hora
+  window.vixiaAgua = vale ? { temp: cerca.temp, zona: z.zona } : null; document.dispatchEvent(new Event("vixia-agua"));
   $("aTemp").textContent = vale ? "≈ " + Math.round(cerca.temp) + " °C" : "s/d";
   $("aModelo").textContent = vale ? (MODELOS.find(m => z.modelo.startsWith(m[0])) || ["", "Modelo de MeteoGalicia."])[1] : "Sin previsión para ahora.";
 }
@@ -1407,6 +1435,23 @@ const igual = x => x.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 const guardados = leer("perfiles");
 let volverA = null, perfiles = Array.isArray(guardados) ? guardados.filter(p => p && typeof p.nombre === "string") : [], editando = null, creada = false;
 const buscar = nombre => perfiles.find(p => igual(p.nombre) === igual(nombre));
+const tiempo = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min";
+// bandas de temperatura: [desde °C, texto, tiempo de partida, opciones]. Los de partida son los de «Tus límites con el frío»
+const LARGO = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 270, 300, 330, 360, 420, 480, 540, 600, 660, 720, 840, 960];
+const BANDAS_P = [[15, "15 °C o más", 60, LARGO], [10, "De 10 a 15 °C", 30, LARGO], [5, "De 5 a 10 °C", 20, [5, 10, 15, 20, 25, 30, 35, 40, 45, 60, 75, 90, 120]], [-5, "Menos de 5 °C (helada)", 15, [3, 5, 10, 15, 20, 25, 30, 35, 40, 45]]];
+const TIPOS_N = { corta: ["distancia corta", 3], media: ["media distancia", 5], larga: ["larga distancia", 10], ultra: ["ultradistancia", 20] };
+const banda = temp => BANDAS_P.findIndex(b => temp >= b[0]);
+// tiempo máximo de un perfil a una temperatura. Los perfiles antiguos tenían un solo tiempo (t): ahí solo acorta
+function maximo(p, temp) { const k = banda(temp), b = BANDAS_P[k]; const propio = p?.tb ? p.tb[k] : p?.t ? Math.min(p.t, b[2]) : null; return { k, min: propio || b[2], partida: b[2], texto: b[1], propio: !!propio && propio !== b[2], sinFrio: !!p?.tipo && k >= 2 && !p.frio }; }
+BANDAS_P.forEach((b, k) => { const l = document.createElement("label"), x = document.createElement("select"); x.id = "pT" + k; x.className = "kSel";
+  x.append(...b[3].map(m => new Option(tiempo(m) + (m === b[2] ? " · de partida" : ""), m))); l.append(b[1], x); $(k < 2 ? "pBandas" : "pBandasFrio").append(l); x.onchange = verNada; });
+function verNada() {
+  $("pNadaCaja").hidden = !$("pTipo").value; $("pBandasFrio").hidden = !$("pFrio").checked;
+  const pasa = BANDAS_P.filter((b, k) => (k < 2 || $("pFrio").checked) && +$("pT" + k).value > b[2]).length > 0;
+  $("pAvisoT").hidden = !pasa; $("pAvisoT").textContent = "⚠ Por encima del tiempo de partida: entrénalo poco a poco, con kayak o apoyo en tierra, y consúltalo con un especialista. El dispositivo todavía no alarga los tiempos de la tabla.";
+}
+$("pFrio").onchange = verNada;
+$("pTipo").onchange = () => { const t = TIPOS_N[$("pTipo").value]; if (t) $("pD").value = t[1]; verNada(); };
 const PAPELES = [["qNado", null], ["qKayak", "qHayKayak"], ["qTierra", "qHayTierra"]];
 
 function pintarPerfiles() {
@@ -1428,7 +1473,8 @@ function pintarPerfiles() {
 function abrir(p, nombre = "") {
   editando = p; $("pForm").hidden = false; $("pNuevo").hidden = true; $("pEstado").textContent = "";
   $("pNombre").value = p ? p.nombre : nombre; $("pTel").value = p?.tel || ""; $("pAviso").value = p?.aviso || "";
-  $("pColor").value = p?.color || ""; $("pT").value = p?.t || ""; $("pD").value = p?.d || "";
+  $("pColor").value = p?.color || ""; $("pTipo").value = p?.tipo || (p?.t || p?.d ? "corta" : ""); $("pD").value = p?.d ? p.d / 1000 : "";
+  $("pFrio").checked = !!p?.frio; BANDAS_P.forEach((b, k) => { const m = p?.tb ? p.tb[k] : p?.t ? Math.min(p.t, b[2]) : b[2]; if (![...$("pT" + k).options].some(o => +o.value === m)) $("pT" + k).add(new Option(tiempo(m), m)); $("pT" + k).value = m; }); verNada();
   $("pNombre").focus();
 }
 function cerrar() { editando = null; $("pForm").hidden = true; $("pNuevo").hidden = false; }
@@ -1437,13 +1483,13 @@ $("pNuevo").onclick = () => { volverA = null; abrir(null); };
 $("pCancelar").onclick = () => { cerrar(); if (volverA) { volverA = null; location.hash = "#quien"; } };
 $("pForm").onsubmit = e => {
   e.preventDefault();
-  const p = { nombre: $("pNombre").value.trim(), tel: $("pTel").value.trim(), aviso: $("pAviso").value.trim(), color: $("pColor").value.trim(), t: +$("pT").value || null, d: +$("pD").value || null };
+  const p = { nombre: $("pNombre").value.trim(), tel: $("pTel").value.trim(), aviso: $("pAviso").value.trim(), color: $("pColor").value.trim(), ...($("pTipo").value ? { tipo: $("pTipo").value, d: Math.round($("pD").value * 1000) || null, frio: $("pFrio").checked, tb: BANDAS_P.map((b, k) => k < 2 || $("pFrio").checked ? +$("pT" + k).value : b[2]) } : {}) };
   if (!p.nombre) return;
   const otro = buscar(p.nombre);
   if (otro && otro !== editando) { $("pEstado").textContent = "⚠ Ya hay un perfil con ese nombre. Usa otro, por ejemplo con la inicial del apellido."; return; }
   perfiles = [...perfiles.filter(q => q !== editando), p];
   const ok = guardar("perfiles", perfiles);
-  cerrar(); pintarPerfiles();
+  cerrar(); pintarPerfiles(); document.dispatchEvent(new Event("vixia-agua"));
   if (igual($("qNado").value) === igual(p.nombre)) limites(p);
   if (volverA && ok) { volverA = null; location.hash = "#quien"; }   // vino de «Quién va hoy»: vuelve a la ficha
   $("pEstado").textContent = ok ? "Guardado: " + p.nombre + "." : "⚠ Este navegador no deja guardar: el perfil se perderá al cerrar.";
@@ -1455,7 +1501,7 @@ function pintarInfo(id) {
   info.hidden = !nombre.trim();
   if (info.hidden) return;
   if (p) {
-    const datos = [p.color, p.tel, id === "qNado" && p.t ? "máx. " + p.t + " min" : "", id === "qNado" && p.d ? "máx. " + p.d + " m" : ""].filter(Boolean);
+    const datos = [p.color, p.tel, id === "qNado" && TIPOS_N[p.tipo] ? TIPOS_N[p.tipo][0] : "", id === "qNado" && p.d ? "hasta " + (p.d / 1000).toLocaleString("es-ES") + " km" : "", id === "qNado" && window.vixiaAgua && (p.tb || p.t) ? "con el agua de hoy, máx. " + tiempo(maximo(p, window.vixiaAgua.temp).min) : ""].filter(Boolean);
     info.textContent = "✓ Perfil de " + p.nombre + (datos.length ? ": " + datos.join(" · ") : "");
   } else {
     const b = document.createElement("button"); b.type = "button"; b.className = "enlace"; b.textContent = "Crear perfil";
@@ -1463,9 +1509,15 @@ function pintarInfo(id) {
     info.replaceChildren("Sin perfil: solo saldrá el nombre. ", b);
   }
 }
-function limites(p) {                                // pasa sus límites a los deslizadores de "Prepara tu sesión"
-  for (const [id, v] of [["rT", p.t], ["rD", p.d]]) if (v) { $(id).value = v; $(id).dispatchEvent(new Event("input", { bubbles: true })); }
+// El perfil dice hasta dónde puede llegar; lo que se nada hoy se elige en «Prepara tu sesión». Aquí solo se baja si se pasa, nunca se sube:
+// si subiera solo, quien vigila en tierra esperaría horas de más.
+function limites(p) {
+  const T = window.vixiaAgua ? maximo(p, window.vixiaAgua.temp).min : null;
+  for (const [id, v] of [["rT", T], ["rD", p.d]]) if (v && +$(id).value > v) { $(id).value = v; if (+$(id).value > v) $(id).stepDown(); $(id).dispatchEvent(new Event("input", { bubbles: true })); }
+  document.dispatchEvent(new Event("vixia-agua"));
 }
+// quién nada hoy: el de la ficha o, si solo hay un perfil que nade, ese
+window.vixiaLimite = temp => { const n = $("qNado").value.trim(), nadan = perfiles.filter(p => p.tipo || p.t), p = n ? buscar(n) : nadan.length === 1 ? nadan[0] : null; return { nombre: p?.nombre || "", d: p?.d || null, ...maximo(p, temp) }; };
 
 function enlaceTierra(d) { return location.origin + location.pathname + "#tierra?" + new URLSearchParams(Object.entries(d).filter(([, v]) => v !== "" && v != null)).toString(); }
 function ficha() {
@@ -1476,7 +1528,7 @@ function ficha() {
   const linea = (papel, q, ...extra) => papel + ": " + q.nombre + extra.filter(Boolean).map(x => " · " + x).join("");
   let texto = ["VIXÍA · Salida a nadar", "Zona: " + ($("zona").disabled ? "sin indicar" : $("zona").value),
     linea("Nada", nado, nado.p.color, nado.p.tel), kayak ? linea("Kayak", kayak, kayak.p.color, kayak.p.tel) : "Kayak: no", tierra ? linea("En tierra", tierra, tierra.p.tel) : "En tierra: nadie",
-    "", ...(window.vixiaSesion ? window.vixiaSesion().ficha : []), "Entrada: " + $("qHora").value + " · máximo " + T + " min y " + $("rD").value + " m", "Fuera del agua como tarde: " + hhmm(fin),
+    "", ...(window.vixiaSesion ? window.vixiaSesion().ficha : []), "Entrada: " + $("qHora").value + " · máximo " + T + " min" + (T >= 60 ? " (" + tiempo(T) + ")" : "") + " y " + $("rD").value + " m", "Fuera del agua como tarde: " + hhmm(fin),
     ...(/^https?:/i.test($("qEnlace").value.trim()) ? ["Seguimiento en directo: " + $("qEnlace").value.trim(), "Si el seguimiento se corta, puede ser falta de señal: cuenta la hora de arriba."] : []),
     ...(nado.p.aviso ? ["Avisar a: " + nado.p.aviso] : []), "", "Si a esa hora no hay noticias y no contesta, llama al 112.",
     "", "Quien vigila desde tierra puede abrir esto en VIXÍA: " + enlaceTierra({ n: nado.nombre, z: $("zona").disabled ? "" : $("zona").value, c: nado.p.color || "", h: $("qHora").value, t: T, l: /^https?:/i.test($("qEnlace").value.trim()) ? $("qEnlace").value.trim() : "" })].join("\n");
@@ -1850,10 +1902,10 @@ if (location.hash.startsWith("#kayak?")) {
     const q = new URLSearchParams(location.hash.slice(7));
     if (q.get("n")) $("kNadador").value = q.get("n").slice(0, 30);
     if (q.get("k")) $("kKayakista").value = q.get("k").slice(0, 30);
-    if (q.has("p")) plan = q.get("p").split(",").filter(Boolean).slice(0, 12).map(x => { const [m, ts] = x.split("."); return { min: MINUTOS.includes(+m) ? +m : 30, tipos: (ts || "").split("-").filter(Boolean).map(Number).filter(i => TIPOS[i]).map(i => TIPOS[i]) }; });
+    if (q.has("p")) plan = q.get("p").split(",").filter(Boolean).slice(0, 24).map(x => { const [m, ts] = x.split("."); return { min: MINUTOS.includes(+m) ? +m : 30, tipos: (ts || "").split("-").filter(Boolean).map(Number).filter(i => TIPOS[i]).map(i => TIPOS[i]) }; });
   }
 }
-$("kNum").replaceChildren(...Array.from({ length: 13 }, (_, n) => opcion(n, n === 0 ? "Ninguno" : n, n === plan.length)));
+$("kNum").replaceChildren(...Array.from({ length: 25 }, (_, n) => opcion(n, n === 0 ? "Ninguno" : n, n === plan.length)));
 function guardarPlan() { try { localStorage.setItem(CLAVE_PLAN, JSON.stringify({ plan, nadador: $("kNadador").value.trim(), kayakista: $("kKayakista").value.trim() })); } catch (e) {}  document.dispatchEvent(new Event("vixia-plan")); }
 window.vixiaPlan = () => plan.map(a => ({ min: a.min, tipos: [...a.tipos] }));
 window.vixiaPlanCodigo = () => plan.map(a => a.min + "." + a.tipos.map(x => TIPOS.indexOf(x)).join("-")).join(",");
@@ -2022,7 +2074,7 @@ setInterval(tic, 1000);
 // Prepara tu sesión: tipo (entreno / travesía con kayak) y aviso de vuelta. Se guarda en este móvil.
 {
 const $ = id => document.getElementById(id);
-const CLAVE = "vixia_sesion", T_MAX = { entreno: 60, travesia: 180 };
+const CLAVE = "vixia_sesion", T_MAX = { entreno: 180, travesia: 960 };
 let s = { tipo: "entreno", vuelta: "0" };
 try { Object.assign(s, JSON.parse(localStorage.getItem(CLAVE) || "{}")); } catch (e) {}
 if (!T_MAX[s.tipo]) s.tipo = "entreno";
@@ -2040,17 +2092,33 @@ const vuelta = () => {
   if (s.vuelta === "D") return { orden: "D" + Math.round(D / 2), txt: "Pitará a mitad de distancia (" + Math.round(D / 2) + " m): date la vuelta. Necesita el GPS del dispositivo (aún sin montar)." };
   return { orden: "0", txt: "" };
 };
+function pintarBanda() {      // compara lo elegido hoy con el límite de quien nada, según el agua prevista
+  const a = window.vixiaAgua, c = $("sBanda"), T = +$("rT").value, D = +$("rD").value, avisos = [];
+  const l = window.vixiaLimite && a ? window.vixiaLimite(a.temp) : null;
+  c.hidden = !l && !(s.tipo === "entreno" && T > 60); if (c.hidden) return;
+  let base = "";
+  if (l) {
+    base = "Agua prevista en " + a.zona + ": " + Math.round(a.temp) + " °C. Máximo " + (l.nombre ? "de " + l.nombre : "de partida") + " a esa temperatura: " + tiempo(l.min) + (l.propio ? " (de partida: " + tiempo(l.partida) + ")" : "") + ".";
+    if (T > l.min) avisos.push("Has elegido " + tiempo(T) + ": más de lo que " + (l.nombre ? "pone el perfil" : "recomienda la tabla") + " para esta agua.");
+    if (l.sinFrio) avisos.push("El perfil de " + l.nombre + " no incluye agua de menos de 10 °C.");
+    if (l.d && D > l.d) avisos.push("La distancia pasa de los " + (l.d / 1000).toLocaleString("es-ES") + " km del perfil.");
+  }
+  if (s.tipo === "entreno" && T > 60) avisos.push("Más de 1 h: mejor una travesía con kayak y avituallamientos.");
+  c.classList.toggle("pasa", avisos.length > 0);
+  c.replaceChildren(...[base, ...avisos.map(x => "⚠ " + x)].filter(Boolean).map(x => { const p = document.createElement("p"); p.style.margin = "2px 0"; p.textContent = x; return p; }));
+}
 function pintar() {
   const trav = s.tipo === "travesia";
   document.querySelectorAll(".sTipo button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tipo === s.tipo));
   $("sTravesia").hidden = !trav;
-  if (+$("rT").max !== T_MAX[s.tipo]) { $("rT").max = T_MAX[s.tipo]; if ($("rT").oninput) $("rT").oninput(); }   // el navegador recorta el valor al bajar el máximo
-  const dMax = s.tipo === "travesia" ? 10000 : 3000;
-  if (+$("rD").max !== dMax) { $("rD").max = dMax; if ($("rD").oninput) $("rD").oninput(); }
+  // en travesía, pasos más grandes: con el dedo no se afina de 5 en 5 min hasta 16 h
+  for (const [id, min, max, paso] of [["rT", trav ? 15 : 5, T_MAX[s.tipo], trav ? 15 : 5], ["rD", trav ? 500 : 100, trav ? 50000 : 10000, trav ? 500 : 100]])
+    if (+$(id).max !== max) { const v = +$(id).value; Object.assign($(id), { min, max, step: paso }); $(id).value = Math.floor(v / paso) * paso || min; $(id).oninput(); }
+  pintarBanda();
   $("sPlan").textContent = planTexto();
   $("sNota").textContent = trav
-    ? "Con el kayak al lado manda tu tiempo personal. El máximo de la banda de temperatura del agua pasa a ser un aviso: el dispositivo pita y el kayak lo sabe, pero la sesión no se corta."
-    : "El dispositivo siempre aplica el menor entre tu tiempo personal y el máximo de la banda de temperatura del agua.";
+    ? "Con el kayak al lado manda el tiempo que elijas. El máximo de la banda de temperatura del agua pasa a ser un aviso: el dispositivo pita y el kayak lo sabe, pero la sesión no se corta."
+    : "El dispositivo aplica de momento el menor entre este tiempo y el de la tabla para la temperatura del agua: 60, 30, 20 o 15 min.";
   $("sVuelta").value = s.vuelta;
   $("sVueltaTxt").textContent = vuelta().txt;
   $("sVueltaTxt").hidden = !vuelta().txt;
@@ -2063,6 +2131,7 @@ document.querySelectorAll(".sTipo button").forEach(b => b.onclick = () => {
 });
 $("sVuelta").onchange = () => { s.vuelta = $("sVuelta").value; guardar(); pintar(); };
 $("rT").addEventListener("input", pintar); $("rD").addEventListener("input", pintar);
+document.addEventListener("vixia-agua", pintarBanda); $("qNado").addEventListener("input", pintarBanda);
 document.addEventListener("vixia-plan", () => { $("sPlan").textContent = planTexto(); });
 window.vixiaSesion = () => ({
   tipo: s.tipo,
