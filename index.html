@@ -107,6 +107,14 @@
   .campo input { display:block; width:100%; min-height:48px; margin-top:4px; font:600 1.05rem Barlow, system-ui, sans-serif; color:var(--navy); background:#fff; border:2px solid var(--teal2); border-radius:12px; padding:8px 12px; }
   .casilla { display:flex; align-items:center; gap:10px; min-height:44px; font-weight:600; }
   .casilla input { width:24px; height:24px; accent-color:var(--teal); flex:none; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; } .chips:empty { display:none; }
+  .chips button { width:auto; min-height:44px; padding:6px 16px; border-radius:999px; background:#fff; color:var(--navy); border:2px solid var(--teal2); font:600 1rem/1.25 Barlow, system-ui, sans-serif; text-transform:none; letter-spacing:0; text-align:left; }
+  .chips button[aria-pressed=true] { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .chips button.ultima { border-style:dashed; font-size:.92rem; }
+  .dosCampos { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .dosCampos > * { min-width:0; }
+  .dOpcion { border:1px solid #c8d6e0; border-left:5px solid #2fa866; border-radius:12px; padding:10px 12px; margin:0 0 10px; } .dOpcion.n1 { border-left-color:var(--naranja); } .dOpcion.n2 { border-left-color:#d62828; }
+  .dOpcion b { display:block; } .dOpcion p { margin:4px 0; font-size:.95rem; } .dOpcion button { width:auto; min-height:44px; padding:4px 0; }
+  .wasap { display:block; margin:0 0 8px; padding:12px 14px; border-radius:12px; background:#fff; border:2px solid var(--teal2); color:var(--navy); font-weight:600; text-decoration:none; }
   .encontrado { margin:-6px 0 12px; font-size:.92rem; color:#4a5a66; }
   .enlace { background:none; color:var(--teal); min-height:40px; width:auto; padding:6px 0; font:600 .95rem Barlow, system-ui, sans-serif; text-transform:none; letter-spacing:0; text-decoration:underline; }
   .ficha { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--hielo); border:2px solid var(--teal2); border-radius:12px; padding:12px 14px; margin:14px 0; }
@@ -302,6 +310,7 @@
   .vista { display:none; }
   body[data-vista="inicio"] .vista[data-v="inicio"],
   body[data-vista="tiempo"] .vista[data-v="tiempo"],
+  body[data-vista="donde"] .vista[data-v="donde"],
   body[data-vista="preparar"] .vista[data-v="preparar"],
   body[data-vista="quien"] .vista[data-v="quien"],
   body[data-vista="frio"] .vista[data-v="frio"],
@@ -387,7 +396,7 @@ if (window.vixiaCopia) window.goatcounter = { path: p => "copia/" + location.hos
 <body data-vista="inicio">
 <script>
 /* Pantallas: cada una es un .vista con data-v. La dirección (#kayak, #tierra?…) dice cuál se ve, así funcionan el botón «atrás» y los enlaces compartidos */
-function vistaDeHash() { const v = location.hash.slice(1).split("?")[0]; return ["tiempo", "preparar", "quien", "frio", "kayak", "tierra", "sesion", "perfiles", "dispositivo", "nombre", "ayuda"].includes(v) ? v : "inicio"; }
+function vistaDeHash() { const v = location.hash.slice(1).split("?")[0]; return ["tiempo", "donde", "preparar", "quien", "frio", "kayak", "tierra", "sesion", "perfiles", "dispositivo", "nombre", "ayuda"].includes(v) ? v : "inicio"; }
 document.body.dataset.vista = vistaDeHash();
 </script>
 <header class="hero">
@@ -436,9 +445,10 @@ document.body.dataset.vista = vistaDeHash();
     <h2 class="grupo">Prepara la salida</h2>
     <div class="accesos">
       <a class="acceso" href="#tiempo" data-goatcounter-click="abre-tiempo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17" cy="6" r="3"/><path d="M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 18.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><span><b>El mar y el tiempo</b><small id="e_tiempo">Previsión y rutas de tu zona</small></span></a>
+      <a class="acceso" href="#donde" data-goatcounter-click="abre-donde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.200-6.500-11a6.500 6.500 0 0 1 13 0c0 4.800-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg><span><b>¿Dónde nadar?</b><small id="e_donde">Playa, día y hora: qué tal estará</small></span></a>
       <a class="acceso" href="#preparar" data-goatcounter-click="abre-preparar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6"/></svg><span><b>Prepara tu sesión</b><small id="e_preparar">Tiempo, distancia y avisos</small></span></a>
       <a class="acceso" href="#quien" data-goatcounter-click="abre-quien"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.500 10h7M8.500 14h7M8.500 17.500h4"/></svg><span><b>Quién va hoy</b><small id="e_quien">Ficha de salida para compartir</small></span></a>
-      <a class="acceso" href="#frio" data-goatcounter-click="abre-frio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.400 7l17.200 10M20.600 7L3.400 17M9.500 3.500L12 6l2.500-2.500M9.500 20.500L12 18l2.500 2.500"/></svg><span><b>Tus límites con el frío</b><small id="e_frio">Cuánto tiempo y cuándo salir</small></span></a>
+      <a class="acceso ancho" href="#frio" data-goatcounter-click="abre-frio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.400 7l17.200 10M20.600 7L3.400 17M9.500 3.500L12 6l2.500-2.500M9.500 20.500L12 18l2.500 2.500"/></svg><span><b>Tus límites con el frío</b><small id="e_frio">Cuánto tiempo y cuándo salir</small></span></a>
     </div>
     <h2 class="grupo">Mientras nadan</h2>
     <div class="accesos">
@@ -478,6 +488,7 @@ document.body.dataset.vista = vistaDeHash();
       <p class="nota" id="pNota">Previsión de MeteoGalicia (MeteoSIX) para un punto del mar frente a la zona. La corriente se estima por la marea: en la ría suele ser más fuerte a media marea y casi nula en el repunte. Orientativo: mira siempre el mar antes de entrar.</p>
       <button class="windy" id="btnWindy" type="button" data-goatcounter-click="clic-windy">🌬 Ver mapa de viento (Windy)</button>
       <div id="windyMarco"></div>
+      <a class="wasap" href="#donde" style="margin-top:8px">🧭 ¿Qué playa queda más al abrigo?</a>
     </div>
     <div id="zRutas" hidden></div>
     <p class="nota">Es el tiempo de una estación cercana, no el de tu playa, y no incluye olas. La del agua es una previsión en grados enteros: para tus límites manda la sonda. Mira siempre el mar antes de entrar.</p>
@@ -491,6 +502,20 @@ document.body.dataset.vista = vistaDeHash();
         <a href="https://www.axega112.gal/" target="_blank" rel="noopener">Emerxencias 112 Galicia</a>
       </div>
     </section>
+  <a class="sigue" href="#preparar">Siguiente: prepara tu sesión ›</a>
+  </div>
+  <div class="vista" data-v="donde">
+  <section class="tarjeta" id="donde">
+    <h2>¿Dónde nadar?</h2>
+    <p style="margin:0 0 10px">Di dónde y cuándo quieres nadar. Te digo qué se espera allí y, si no pinta bien, qué otra playa queda más al abrigo.</p>
+    <label class="campo">Playa<select id="dSitio" class="kSel"></select></label>
+    <div class="dosCampos">
+      <label class="campo">Día<select id="dDia" class="kSel"></select></label>
+      <label class="campo">Hora de entrada<input type="time" id="dHora"></label>
+    </div>
+    <div id="dRes" aria-live="polite"><p>Cargando la previsión…</p></div>
+    <p class="nota"><span>Cómo se calcula: la previsión de MeteoGalicia da el viento y la ola en un punto del mar por zona, no en cada playa. El abrigo de cada playa lo mido con la línea de costa: cuántos kilómetros de agua abierta tiene el viento hasta llegar. Cuantos más, más chop. No cuenta los montes, las bateas ni el mar de fondo que dobla las puntas. <b>Está por confirmar por gente que nade en cada sitio.</b> Orientativo: compáralo con Windy y con los avisos, y mira el mar antes de entrar.</span></p>
+  </section>
   <a class="sigue" href="#preparar">Siguiente: prepara tu sesión ›</a>
   </div>
   <div class="vista" data-v="preparar">
@@ -541,21 +566,29 @@ document.body.dataset.vista = vistaDeHash();
   <section class="tarjeta" id="quien">
     <h2>Quién va hoy</h2>
     <form id="qForm" autocomplete="off">
-      <label class="campo">Nadador o nadadora<input id="qNado" list="qNadoLista" maxlength="30" required></label>
+      <p class="campo" id="qNadoT" style="margin:0 0 6px">Quién nada <small>(uno o varios)</small></p>
+      <div class="chips" id="qUltima"></div>
+      <div class="chips" id="qNadoChips" role="group" aria-labelledby="qNadoT"></div>
+      <label class="campo"><small>Toca los perfiles o escribe los nombres, separados por comas</small><input id="qNado" maxlength="200" placeholder="Por ejemplo: Ana, Luis" required></label>
       <p class="encontrado" id="qNadoInfo" hidden></p>
       <label class="casilla"><input type="checkbox" id="qHayKayak">Va alguien en kayak</label>
       <div id="qKayakCaja" hidden>
-        <label class="campo">Kayakista<input id="qKayak" list="qKayakLista" maxlength="30"></label>
+        <div class="chips" id="qKayakChips" role="group" aria-label="Perfiles que van en kayak"></div>
+        <label class="campo">Kayakista<input id="qKayak" maxlength="120"></label>
         <p class="encontrado" id="qKayakInfo" hidden></p>
       </div>
       <label class="casilla"><input type="checkbox" id="qHayTierra">Hay alguien de apoyo en tierra</label>
       <div id="qTierraCaja" hidden>
-        <label class="campo">Apoyo en tierra<input id="qTierra" list="qTierraLista" maxlength="30"></label>
+        <div class="chips" id="qTierraChips" role="group" aria-label="Perfiles que apoyan desde tierra"></div>
+        <label class="campo">Apoyo en tierra<input id="qTierra" maxlength="120"></label>
         <p class="encontrado" id="qTierraInfo" hidden></p>
       </div>
-      <label class="campo" style="margin-top:8px">Hora de entrada al agua<input type="time" id="qHora" required></label>
+      <label class="campo" style="margin-top:8px">Dónde<select id="qSitio" class="kSel"></select></label>
+      <div class="dosCampos">
+        <label class="campo">Día<select id="qDia" class="kSel"></select></label>
+        <label class="campo">Hora de entrada<input type="time" id="qHora" required></label>
+      </div>
       <label class="campo">Enlace de seguimiento <small>(opcional: Garmin LiveTrack u otro)</small><input id="qEnlace" type="url" inputmode="url" maxlength="400" placeholder="https://"></label>
-      <datalist id="qNadoLista"></datalist><datalist id="qKayakLista"></datalist><datalist id="qTierraLista"></datalist>
       <p class="vieja" id="qSolo" hidden>⚠ Nadie te acompaña ni vigila. Mejor no salir solo; si sales, manda la ficha a alguien antes de entrar.</p>
       <br>
       <button class="teal" type="submit">Crear ficha de salida</button>
@@ -564,6 +597,9 @@ document.body.dataset.vista = vistaDeHash();
     <div id="qSalida" hidden>
       <div class="ficha" id="qTexto"></div>
       <button class="naranja" id="qCompartir">Compartir ficha</button>
+      <p class="hora">Para que llegue a todos de una vez, elige vuestro grupo de WhatsApp. También puedes mandarla a cada uno:</p>
+      <div id="qWasap"></div>
+      <p class="hora" id="qSinTel" hidden></p>
     </div>
   </section>
   <a class="sigue" href="#perfiles">Guardar tus datos en un perfil ›</a>
@@ -768,6 +804,7 @@ document.body.dataset.vista = vistaDeHash();
           <div><b class="cifra" id="sDist">–</b><span>Distancia (km)</span></div>
           <div><b class="cifra" id="sMedio">–</b><span id="sMedioTxt"></span></div>
         </div>
+        <p class="hora" id="sPrevisto" hidden></p>
         <table class="datos"><thead id="sCab"></thead><tbody id="sDatos"></tbody></table>
         <p class="vieja" id="sNoCoinciden" hidden></p>
       </div>
@@ -1033,6 +1070,7 @@ function pintar() {
   $("mVieja").textContent = "⚠ Dato antiguo: no lo uses para decidir.";
 }
 
+window.vixiaAguaEn = (zona, ms) => { const z = agua.find(x => x.zona === zona), h = z && z.horas.find(x => Math.abs(new Date(x.hora) - ms) <= 30 * 60000); return h ? h.temp : null; };
 function pintarAgua() {
   const z = agua.find(x => x.zona === $("zona").value);
   let cerca = null;
@@ -1223,6 +1261,7 @@ const reloj = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math
 const coma = (x, n) => x.toFixed(n).replace(".", ",");
 
 // Nombres de la ficha de ese día ("Quién va hoy"), si la hay en este dispositivo
+function previstoDe(s) { try { return JSON.parse(localStorage.getItem("fichas"))[s.inicio.toLocaleDateString("sv-SE")].prev || null; } catch (e) { return null; } }
 function nombreDe(s) {
   try { return (JSON.parse(localStorage.getItem("fichas")) || {})[s.inicio.toLocaleDateString("sv-SE")]?.[s.nado ? "nado" : "kayak"] || ""; } catch (e) { return ""; }
 }
@@ -1409,6 +1448,8 @@ function pintar() {
     $("sMedio").textContent = f[0].marcha(base.dist / base.total); $("sMedioTxt").textContent = f[0].ritmo ? "Ritmo medio /100 m" : "Media (km/h)";
     $("sDatos").replaceChildren(...Object.entries(f[0].valores).filter(([k]) => !["Hora de inicio", "Tiempo total", "Distancia", "Ritmo medio", "Media"].includes(k)).map(x => fila(x)));
   }
+  const pv = base && previstoDe(base); $("sPrevisto").hidden = !pv;
+  if (pv) $("sPrevisto").textContent = "Lo previsto al hacer la ficha (" + pv.lugar + ", " + pv.hora + "): " + pv.txt + (nado && nado.temp !== null && pv.agua != null ? " Tu reloj midió " + coma(nado.temp, 0) + " °C de agua y se preveían " + coma(pv.agua, 0) + " °C." : "");
   $("sRecorrido").hidden = !base;
   if (base) pintarMapa(sesiones, base);
   $("sSeparacion").hidden = !cruce;
@@ -1481,7 +1522,9 @@ const leer = clave => { try { return JSON.parse(localStorage.getItem(clave)); } 
 const guardar = (clave, v) => { try { localStorage.setItem(clave, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const igual = x => x.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");   // "José" = "jose"
 const guardados = leer("perfiles");
-let volverA = null, perfiles = Array.isArray(guardados) ? guardados.filter(p => p && typeof p.nombre === "string") : [], editando = null, creada = false;
+let nuevoDe = "", volverA = null, perfiles = Array.isArray(guardados) ? guardados.filter(p => p && typeof p.nombre === "string") : [], editando = null, creada = false;
+const nombres = id => { const v = new Set(); return $(id).value.split(/,|;|\s+y\s+/).map(x => x.trim()).filter(x => x && !v.has(igual(x)) && v.add(igual(x))); };   // «Ana, Luis y Eva»
+const juntos = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " y " + l[l.length - 1];
 const buscar = nombre => perfiles.find(p => igual(p.nombre) === igual(nombre));
 const tiempo = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min";
 // bandas de temperatura: [desde °C, texto, tiempo de partida, opciones]. Los de partida son los de «Tus límites con el frío»
@@ -1512,8 +1555,6 @@ $("pBorrarTodo").onclick = () => {
 
 function pintarPerfiles() {
   perfiles.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-  // en cada hueco se propone a quien tiene ese papel, y a quien no ha marcado ninguno
-  Object.keys(PAPEL).forEach((x, k) => $(PAPELES[k][0] + "Lista").replaceChildren(...perfiles.filter(p => !papeles(p).length || papeles(p).includes(x)).map(p => new Option("", p.nombre))));
   $("pBorrarTodo").hidden = !perfiles.length;
   $("pLista").replaceChildren(...perfiles.map(p => {
     const d = document.createElement("div"), n = document.createElement("span"), b = document.createElement("span");
@@ -1528,6 +1569,31 @@ function pintarPerfiles() {
   }));
   PAPELES.forEach(([id]) => pintarInfo(id));
 }
+// Botones con los perfiles guardados: en cada hueco, quien tiene ese papel y quien no ha marcado ninguno
+function proponer(papel) { return perfiles.filter(p => !papeles(p).length || papeles(p).includes(papel)); }
+function pintarChips() {
+  Object.keys(PAPEL).forEach((x, k) => {
+    const id = PAPELES[k][0], ya = nombres(id).map(igual);
+    $(id + "Chips").replaceChildren(...proponer(x).map(p => {
+      const b = document.createElement("button"), on = ya.includes(igual(p.nombre)); b.type = "button"; b.textContent = (on ? "✓ " : "") + p.nombre; b.setAttribute("aria-pressed", on);
+      b.onclick = () => {
+        if (!on) PAPELES.forEach(([otro]) => { if (otro !== id && nombres(otro).some(n => igual(n) === igual(p.nombre))) poner(otro, nombres(otro).filter(n => igual(n) !== igual(p.nombre))); });   // nadie en dos papeles
+        poner(id, on ? nombres(id).filter(n => igual(n) !== igual(p.nombre)) : [...nombres(id), p.nombre]);
+        [...$(id + "Chips").children].find(c => c.textContent.replace("✓ ", "") === p.nombre)?.focus();
+      };
+      return b;
+    }));
+  });
+  const u = leer("ultima"), hay = u && u.nado?.length && !$("qNado").value.trim();
+  $("qUltima").replaceChildren(...(hay ? [u].map(() => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ultima";
+    b.textContent = "↻ Como la última vez: " + [["nada" + (u.nado.length > 1 ? "n" : ""), u.nado], ["kayak", u.kayak], ["en tierra", u.tierra]].filter(x => x[1]?.length).map(x => x[0] + " " + juntos(x[1])).join(" · ");
+    b.onclick = () => [["qNado", null, u.nado], ["qKayak", "qHayKayak", u.kayak], ["qTierra", "qHayTierra", u.tierra]].forEach(([id, c, l]) => { l = l || []; if (c) marcar(c, l.length > 0); poner(id, l); });
+    return b;
+  }) : []));
+}
+function marcar(casilla, si) { $(casilla).checked = si; const id = casilla.replace("qHay", "q"); $(id + "Caja").hidden = !si; $(id).required = si; }
+function poner(id, lista) { $(id).value = lista.join(", "); $(id).dispatchEvent(new Event("input", { bubbles: true })); $(id).dispatchEvent(new Event("change", { bubbles: true })); }
 
 function abrir(p, nombre = "") {
   editando = p; $("pForm").hidden = false; $("pNuevo").hidden = true; $("pEstado").textContent = "";
@@ -1553,24 +1619,29 @@ $("pForm").onsubmit = e => {
   perfiles = [...perfiles.filter(q => q !== editando), p];
   const ok = guardar("perfiles", perfiles);
   cerrar(); pintarPerfiles(); document.dispatchEvent(new Event("vixia-agua"));
-  if (igual($("qNado").value) === igual(p.nombre)) limites(p);
+  if (nombres("qNado").some(n => igual(n) === igual(p.nombre))) limites(p);
+  if (ok && volverA) poner(volverA, [...nombres(volverA).filter(n => igual(n) !== igual(nuevoDe)), p.nombre]);
   if (volverA && ok) { volverA = null; location.hash = "#quien"; }   // vino de «Quién va hoy»: vuelve a la ficha
   $("pEstado").textContent = ok ? "Guardado: " + p.nombre + "." : "⚠ Este navegador no deja guardar: el perfil se perderá al cerrar.";
 };
 
 // Debajo de cada nombre: si tiene perfil, sus datos; si no, la opción de crearlo
 function pintarInfo(id) {
-  const nombre = $(id).value, info = $(id + "Info"), p = buscar(nombre);
-  info.hidden = !nombre.trim();
-  if (info.hidden) return;
-  if (p) {
-    const datos = [p.color, p.tel ? "teléfono guardado" : "", id === "qNado" && TIPOS_N[p.tipo] ? TIPOS_N[p.tipo][0] : "", id === "qNado" && p.d ? "hasta " + (p.d / 1000).toLocaleString("es-ES") + " km" : "", id === "qNado" && window.vixiaAgua && (p.tb || p.t) ? "con el agua de hoy, máx. " + tiempo(maximo(p, window.vixiaAgua.temp).min) : ""].filter(Boolean);
-    info.textContent = "✓ Perfil de " + p.nombre + (datos.length ? ": " + datos.join(" · ") : "");
-  } else {
-    const b = document.createElement("button"); b.type = "button"; b.className = "enlace"; b.textContent = "Crear perfil";
-    b.onclick = () => { volverA = id; addEventListener("hashchange", () => { abrir(null, nombre.trim()); setTimeout(() => $("pNombre").focus()); }, { once: true }); location.hash = "#perfiles"; };
-    info.replaceChildren("Sin perfil: solo saldrá el nombre. ", b);
-  }
+  const info = $(id + "Info"), lista = nombres(id);
+  pintarChips();
+  info.hidden = !lista.length;
+  info.replaceChildren(...lista.map(nombre => {
+    const d = document.createElement("span"), p = buscar(nombre); d.style.display = "block";
+    if (p) {
+      const datos = [p.color, p.tel ? "teléfono guardado" : "", id === "qNado" && TIPOS_N[p.tipo] ? TIPOS_N[p.tipo][0] : "", id === "qNado" && p.d ? "hasta " + (p.d / 1000).toLocaleString("es-ES") + " km" : "", id === "qNado" && window.vixiaAgua && (p.tb || p.t) ? "con el agua de hoy, máx. " + tiempo(maximo(p, window.vixiaAgua.temp).min) : ""].filter(Boolean);
+      d.textContent = "✓ Perfil de " + p.nombre + (datos.length ? ": " + datos.join(" · ") : "");
+    } else {
+      const b = document.createElement("button"); b.type = "button"; b.className = "enlace"; b.textContent = "Crear perfil";
+      b.onclick = () => { volverA = id; nuevoDe = nombre; addEventListener("hashchange", () => { abrir(null, nombre); setTimeout(() => $("pNombre").focus()); }, { once: true }); location.hash = "#perfiles"; };
+      d.append((lista.length > 1 ? nombre + ", sin perfil: " : "Sin perfil: ") + "solo saldrá el nombre. ", b);
+    }
+    return d;
+  }));
 }
 // El perfil dice hasta dónde puede llegar; lo que se nada hoy se elige en «Prepara tu sesión». Aquí solo se baja si se pasa, nunca se sube:
 // si subiera solo, quien vigila en tierra esperaría horas de más.
@@ -1580,33 +1651,65 @@ function limites(p) {
   document.dispatchEvent(new Event("vixia-agua"));
 }
 // quién nada hoy: el de la ficha o, si solo hay un perfil que nade, ese
-window.vixiaLimite = temp => { const n = $("qNado").value.trim(), nadan = perfiles.filter(p => papeles(p).includes("nado")), p = n ? buscar(n) : nadan.length === 1 ? nadan[0] : null; return { nombre: p?.nombre || "", d: p?.d || null, ...maximo(p, temp) }; };
+window.vixiaLimite = temp => {       // si nadan varios, manda el más prudente; quien no tiene perfil va con el tiempo de partida
+  const n = nombres("qNado"), nadan = perfiles.filter(p => papeles(p).includes("nado")), ps = n.length ? n.map(x => buscar(x) || null) : nadan.length === 1 ? nadan : [null];
+  const l = ps.map(p => ({ nombre: p?.nombre || "", d: p?.d || null, ...maximo(p, temp) })), menor = l.reduce((a, b) => b.min < a.min ? b : a), ds = l.map(x => x.d).filter(Boolean), sin = l.find(x => x.sinFrio);
+  return { ...menor, d: ds.length ? Math.min(...ds) : null, sinFrio: !!sin, sinFrioDe: sin?.nombre || "" };
+};
 
 function enlaceTierra(d) { return location.origin + location.pathname + "#tierra?" + new URLSearchParams(Object.entries(d).filter(([, v]) => v !== "" && v != null)).toString(); }
+const hoyMas = k => window.vixiaDia ? window.vixiaDia(k) : new Date(Date.now() + k * 864e5).toLocaleDateString("sv-SE");
+const diaTexto = f => new Date(f + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+function pintarDias() { const antes = $("qDia").value, ds = [0, 1, 2].map(hoyMas); if ([...$("qDia").options].map(o => o.value).join() === ds.join()) return; $("qDia").replaceChildren(...ds.map((f, k) => new Option(k === 0 ? "Hoy" : k === 1 ? "Mañana" : diaTexto(f), f))); $("qDia").value = ds.includes(antes) ? antes : ds[0]; }
+function pintarSitios() {          // playas de la zona elegida, para que la ficha diga el sitio exacto
+  const z = $("zona").disabled ? "" : $("zona").value, l = (window.vixiaSitios || []).filter(x => x.zona === z), antes = $("qSitio").value;
+  $("qSitio").replaceChildren(new Option(z ? z + (l.length ? " (sin decir la playa)" : "") : "Zona sin indicar", ""), ...l.map(x => new Option(x.n + " · " + z, x.n)));
+  if (l.some(x => x.n === antes)) $("qSitio").value = antes;
+}
 function ficha() {
-  const quien = id => { const n = $(id).value.trim(), p = buscar(n); return { nombre: p ? p.nombre : n, p: p || {} }; };
-  const nado = quien("qNado"), kayak = $("qHayKayak").checked ? quien("qKayak") : null, tierra = $("qHayTierra").checked ? quien("qTierra") : null;
-  const [h, m] = $("qHora").value.split(":").map(Number), T = +$("rT").value, fin = (h * 60 + m + T) % 1440;
+  const quien = id => nombres(id).map(n => { const p = buscar(n); return { nombre: p ? p.nombre : n, p: p || {} }; });
+  const nado = quien("qNado"), kayak = $("qHayKayak").checked ? quien("qKayak") : [], tierra = $("qHayTierra").checked ? quien("qTierra") : [], todos = [...nado, ...kayak, ...tierra];
+  const [h, m] = $("qHora").value.split(":").map(Number), T = +$("rT").value, fin = (h * 60 + m + T) % 1440, dia = $("qDia").value || hoyMas(0);
   const hhmm = x => String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(x % 60).padStart(2, "0");
-  const linea = (papel, q, ...extra) => papel + ": " + q.nombre + extra.filter(Boolean).map(x => " · " + x).join("");
-  let texto = ["Leutea · Salida a nadar", "Zona: " + ($("zona").disabled ? "sin indicar" : $("zona").value),
-    linea("Nada", nado, nado.p.color, nado.p.tel), kayak ? linea("Kayak", kayak, kayak.p.color, kayak.p.tel) : "Kayak: no", tierra ? linea("En tierra", tierra, tierra.p.tel) : "En tierra: nadie",
+  const nom = l => juntos(l.map(q => q.nombre)), zona = $("zona").disabled ? "" : $("zona").value, lugar = $("qSitio").value ? $("qSitio").value + " (" + zona + ")" : zona;
+  const linea = (papel, l, campos) => l.length === 1 ? papel + ": " + [l[0].nombre, ...campos.map(c => l[0].p[c])].filter(Boolean).join(" · ")
+    : papel + ": " + l.map(q => { const d = campos.map(c => q.p[c]).filter(Boolean).join(" · ").replace(/[()]/g, ""); return q.nombre + (d ? " (" + d + ")" : ""); }).join(", ");
+  const colores = nado.length === 1 ? nado[0].p.color || "" : nado.filter(q => q.p.color).map(q => q.nombre + ": " + q.p.color).join("; ");
+  const enlace = /^https?:/i.test($("qEnlace").value.trim()) ? $("qEnlace").value.trim() : "", cond = window.vixiaCondiciones ? window.vixiaCondiciones(zona, $("qSitio").value, dia, $("qHora").value, T) : null;
+  let texto = ["Leutea · Salida a nadar", "Zona: " + (lugar || "sin indicar"), "Día: " + diaTexto(dia),
+    linea(nado.length > 1 ? "Nadan" : "Nada", nado, ["color", "tel"]), kayak.length ? linea("Kayak", kayak, ["color", "tel"]) : "Kayak: no", tierra.length ? linea("En tierra", tierra, ["tel"]) : "En tierra: nadie",
     "", ...(window.vixiaSesion ? window.vixiaSesion().ficha : []), "Entrada: " + $("qHora").value + " · máximo " + T + " min" + (T >= 60 ? " (" + tiempo(T) + ")" : "") + " y " + $("rD").value + " m", "Fuera del agua como tarde: " + hhmm(fin),
-    ...(/^https?:/i.test($("qEnlace").value.trim()) ? ["Seguimiento en directo: " + $("qEnlace").value.trim(), "Si el seguimiento se corta, puede ser falta de señal: cuenta la hora de arriba."] : []),
-    ...(nado.p.aviso ? ["Avisar a: " + nado.p.aviso] : []), "", "Si a esa hora no hay noticias y no contesta, llama al 112.",
-    "", "Quien vigila desde tierra puede abrir esto en Leutea: " + enlaceTierra({ n: nado.nombre, z: $("zona").disabled ? "" : $("zona").value, c: nado.p.color || "", h: $("qHora").value, t: T, l: /^https?:/i.test($("qEnlace").value.trim()) ? $("qEnlace").value.trim() : "" })].join("\n");
-  if (kayak && window.vixiaSesion && window.vixiaSesion().tipo === "travesia") texto += "\nPara el kayak, el modo Acompaño ya preparado: " + window.vixiaSesion().enlaceKayak(nado.nombre, kayak.nombre);
-  return { texto, nado: nado.nombre, kayak: kayak?.nombre || "", tierra: tierra?.nombre || "" };
+    ...(enlace ? ["Seguimiento en directo: " + enlace, "Si el seguimiento se corta, puede ser falta de señal: cuenta la hora de arriba."] : []),
+    ...nado.filter(q => q.p.aviso).map(q => "Avisar a" + (nado.length > 1 ? " (por " + q.nombre + ")" : "") + ": " + q.p.aviso),
+    "", ...(cond ? cond.lineas : ["Sin previsión del mar para esa hora: míralo antes de entrar."]),
+    "", "Si a la hora de salida no hay noticias y no " + (nado.length > 1 ? "contestan" : "contesta") + ", llama al 112.",
+    "", "Quien vigila desde tierra puede abrir esto en Leutea: " + enlaceTierra({ n: nom(nado), z: lugar, c: colores, h: $("qHora").value, t: T, l: enlace })].join("\n");
+  if (kayak.length && window.vixiaSesion && window.vixiaSesion().tipo === "travesia") texto += "\nPara el kayak, el modo Acompaño ya preparado: " + window.vixiaSesion().enlaceKayak(nom(nado), nom(kayak));
+  return { texto, dia, todos, nado: nado.map(q => q.nombre), kayak: kayak.map(q => q.nombre), tierra: tierra.map(q => q.nombre), prev: cond?.dato || null };
+}
+// WhatsApp a cada uno: una web no puede enviar sola a varias personas; abre el chat con la ficha escrita y se pulsa enviar
+const telefono = t => { const x = (t || "").replace(/[^\d+]/g, ""), n = x.replace(/^(\+|00)/, ""); return /^[6789]\d{8}$/.test(n) ? "34" + n : /^(\+|00)/.test(x) && n.length >= 8 && n.length <= 15 ? n : /^34[6789]\d{8}$/.test(n) ? n : ""; };
+function pintarWasap(f) {
+  const con = f.todos.filter(q => telefono(q.p.tel)), sin = f.todos.filter(q => !telefono(q.p.tel)).map(q => q.nombre);
+  const avisos = f.todos.filter(q => q.p.aviso && f.nado.includes(q.nombre)).map(q => ({ nombre: q.p.aviso.replace(/[+\d][\d\s.\-]{7,}/g, "").trim() || "contacto de " + q.nombre, tel: telefono((q.p.aviso.match(/[+\d][\d\s.\-]{7,}/) || [""])[0]) })).filter(x => x.tel);
+  const vistos = new Set(), l = [...con.map(q => ({ nombre: q.nombre, tel: telefono(q.p.tel) })), ...avisos].filter(x => !vistos.has(x.tel) && vistos.add(x.tel));
+  $("qWasap").replaceChildren(...l.map(x => { const e = document.createElement("a"); e.className = "wasap"; e.target = "_blank"; e.rel = "noopener"; e.textContent = "💬 Mandar a " + x.nombre; e.href = "https://wa.me/" + x.tel + "?text=" + encodeURIComponent(f.texto); e.onclick = () => { e.textContent = "↗ WhatsApp abierto para " + x.nombre + ": pulsa enviar allí"; }; return e; }));
+  $("qSinTel").hidden = !sin.length; $("qSinTel").textContent = "Sin teléfono válido en su perfil: " + juntos(sin) + ".";
 }
 
 function repasar() {                                 // la ficha ya creada sigue los cambios de tiempo, distancia o zona
   $("qSolo").hidden = $("qHayKayak").checked || $("qHayTierra").checked || !$("qNado").value.trim();
-  if (creada && $("qForm").checkValidity()) $("qTexto").textContent = ficha().texto;
+  if (creada && $("qForm").checkValidity()) { const f = ficha(); if ($("qTexto").textContent !== f.texto) { $("qTexto").textContent = f.texto; pintarWasap(f); } }
 }
 
 for (const [id, casilla] of PAPELES) {
-  $(id).oninput = () => { pintarInfo(id); if (id === "qNado") { const p = buscar($(id).value); if (p) limites(p); } };
-  if (casilla) $(casilla).onchange = () => { $(id + "Caja").hidden = !$(casilla).checked; $(id).required = $(casilla).checked; if ($(casilla).checked) $(id).focus(); };
+  $(id).oninput = () => { pintarInfo(id); if (id === "qNado") nombres(id).map(buscar).filter(Boolean).forEach(limites); };
+  if (casilla) $(casilla).onchange = () => {
+    marcar(casilla, $(casilla).checked);
+    if (!$(casilla).checked || $(id).value.trim()) return;
+    const ya = PAPELES.flatMap(([x]) => nombres(x)).map(igual), libres = proponer(id === "qKayak" ? "kayak" : "tierra").filter(p => !ya.includes(igual(p.nombre)));
+    if (libres.length === 1) poner(id, [libres[0].nombre]); else if (!libres.length) $(id).focus();       // si solo puede ser una persona, ya sale puesta
+  };
 }
 $("qForm").addEventListener("input", () => { creada = false; $("qSalida").hidden = true; $("qEstado").textContent = ""; });
 document.addEventListener("input", repasar);
@@ -1615,13 +1718,14 @@ document.querySelector(".presets").addEventListener("click", repasar);
 
 $("qForm").onsubmit = e => {
   e.preventDefault();
-  const f = ficha(), nombres = [f.nado, f.kayak, f.tierra].filter(Boolean).map(igual);
-  if (!f.nado || ($("qHayKayak").checked && !f.kayak) || ($("qHayTierra").checked && !f.tierra)) { $("qEstado").textContent = "⚠ Falta algún nombre."; return; }
-  if (new Set(nombres).size < nombres.length) { $("qEstado").textContent = "⚠ La misma persona no puede tener dos papeles a la vez."; return; }
+  const f = ficha(), van = f.todos.map(q => igual(q.nombre));
+  if (!f.nado.length || ($("qHayKayak").checked && !f.kayak.length) || ($("qHayTierra").checked && !f.tierra.length)) { $("qEstado").textContent = "⚠ Falta algún nombre."; return; }
+  if (new Set(van).size < van.length) { $("qEstado").textContent = "⚠ La misma persona no puede tener dos papeles a la vez."; return; }
   const fichas = leer("fichas") || {};
-  fichas[new Date().toLocaleDateString("sv-SE")] = { nado: f.nado, kayak: f.kayak, tierra: f.tierra };
+  fichas[f.dia] = { nado: juntos(f.nado), kayak: juntos(f.kayak), tierra: juntos(f.tierra), prev: f.prev };
+  guardar("ultima", { nado: f.nado, kayak: f.kayak, tierra: f.tierra });
   guardar("fichas", Object.fromEntries(Object.entries(fichas).sort().slice(-200)));
-  creada = true; $("qTexto").textContent = f.texto; $("qSalida").hidden = false;
+  creada = true; $("qTexto").textContent = f.texto; pintarWasap(f); $("qSalida").hidden = false;
   $("qEstado").textContent = "Ficha creada. Todavía no se ha enviado a nadie.";
 };
 $("qCompartir").onclick = async () => {
@@ -1634,7 +1738,11 @@ $("qCompartir").onclick = async () => {
   }
 };
 $("qHora").value = new Date().toTimeString().slice(0, 5);
+pintarDias(); pintarSitios(); addEventListener("hashchange", pintarDias);
+$("zona").addEventListener("change", pintarSitios); document.addEventListener("vixia-prevision", () => { pintarSitios(); repasar(); });
+{ const nadan = perfiles.filter(p => papeles(p).includes("nado")); if (nadan.length === 1) $("qNado").value = nadan[0].nombre; }   // un solo nadador guardado: ya sale puesto
 pintarPerfiles();
+window.vixiaSalida = d => { pintarDias(); pintarSitios(); $("qSitio").value = d.sitio; $("qDia").value = d.dia; $("qHora").value = d.hora; $("qForm").dispatchEvent(new Event("input")); location.hash = "#quien"; };
 }
 </script>
 
@@ -1664,7 +1772,8 @@ function rellena(d) {
 }
 function leeFicha(txt) {                     // texto de «Leutea · Salida a nadar»
   const d = {}, m = (re) => (txt.match(re) || [])[1];
-  d.z = m(/Zona:\s*(.+)/); const nada = m(/Nada:\s*(.+)/); if (nada) { const p = nada.split(" · "); d.n = p[0]; if (p[1] && !/^\+?\d[\d\s]+$/.test(p[1])) d.c = p[1]; }
+  d.z = m(/Zona:\s*(.+)/); const nadan = m(/Nadan:\s*(.+)/); if (nadan) { const l = nadan.split(/,\s*(?![^(]*\))/).map(x => x.match(/^([^(]+?)\s*(?:\((.*)\))?$/)).filter(Boolean); d.n = l.map(x => x[1]).join(", "); d.c = l.filter(x => x[2]).map(x => [x[1], x[2].split(" · ").find(y => !/^\+?\d[\d\s]+$/.test(y))]).filter(x => x[1]).map(x => x.join(": ")).join("; "); }
+  const nada = m(/Nada:\s*(.+)/); if (nada) { const p = nada.split(" · "); d.n = p[0]; if (p[1] && !/^\+?\d[\d\s]+$/.test(p[1])) d.c = p[1]; }
   d.h = m(/Entrada:\s*(\d{1,2}:\d{2})/); d.t = m(/máximo\s*(\d+)\s*min/); d.l = m(/Seguimiento en directo:\s*(\S+)/);
   if (d.z === "sin indicar") delete d.z; return d;
 }
@@ -1913,12 +2022,143 @@ $("btnWindy").onclick = () => {
   f.src = "https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=11&overlay=wind&product=ecmwf&level=surface&lat=" + p[0] + "&lon=" + p[1] + "&detailLat=" + p[0] + "&detailLon=" + p[1] + "&marker=true";
   $("windyMarco").replaceChildren(f);
 };
+// «¿Dónde nadar?»: abrigo de cada playa. Kilómetros de agua abierta hasta la costa de enfrente en cada rumbo
+// (N, NE, E, SE, S, SO, O, NO), medidos sobre la línea de costa GSHHG. Corrubedo sale de la ficha de zona, no de la medida.
+const SITIOS = [
+  ["Praia da Xunqueira", "Moaña", 42.2865, -8.7284, [0.1, 0.2, 0.6, 2.8, 5.5, 2.3, 0.4, 0.1]],
+  ["Praia de Meira (escaleras)", "Moaña", 42.2827, -8.7215, [0.4, 0.4, 0.4, 1.4, 4.9, 12.8, 1.0, 0.5]],
+  ["Praia do Con", "Moaña", 42.2735, -8.73969, [0.3, 1.9, 3.8, 3.5, 4.5, 4.8, 0.1, 0.1]],
+  ["Praia da Borna", "Moaña", 42.2812, -8.6983, [0.1, 0.1, 0.5, 2.1, 2.5, 4.7, 0.4, 0.2]],
+  ["Praia do Vao", "O Vao (Vigo)", 42.1975, -8.7925, [6.4, 2.8, 0.1, 0.0, 0.0, 2.7, 6.5, 3.3]],
+  ["Praia de Nerga", "Nerga (Cangas)", 42.2565, -8.835, [0.2, 0.1, 0.1, 2.2, 6.3, 12.1, 0.9, 0.3]],
+  ["Praia de Ancoradouro", "Ancoradouro (Bueu)", 42.3339, -8.827, [0.2, 0.1, 0.1, 0.2, 2.6, 18.2, 29.9, 2.8]],
+  ["Porto de Aldán", "Ría de Aldán", 42.2835, -8.822, [5.0, 0.1, 0.1, 0.3, 0.6, 0.6, 0.7, 11.4]],
+  ["Praia América", "Praia América", 42.135, -8.82, [0.6, 0.2, 0.1, 0.2, 0.7, 2.2, 24.0, 6.4]],
+  ["Porto de Panxón", "Panxón", 42.1422, -8.8241, [0.2, 0.2, 0.2, 0.6, 1.8, 3.5, 27.5, 0.9]],
+  ["Vuelta a A Toxa", "O Grove", 42.4947, -8.8593, [2.6, 1.1, 0.6, 0.9, 1.1, 0.4, 0.2, 1.2]],
+  ["Praia da Lombiña a A Pobra", "Boiro", 42.587, -8.9287, [0.6, 1.4, 1.5, 3.2, 7.9, 3.4, 0.2, 0.2]],
+  ["Illa da Creba", "Ría de Muros e Noia", 42.7901, -8.9786, [0.1, 0.1, 0.2, 0.6, 3.5, 12.2, 0.6, 0.3]],
+  ["A Illa a Areoso", "A Illa de Arousa", 42.5415, -8.8784, [4.5, 1.3, 1.0, 1.8, 5.3, 12.7, 2.2, 5.4]],
+  ["Praia da Robeira", "Corrubedo", 42.575, -9.07, [5, 5, 0.5, 0.5, 0.5, 0.5, 5, 5]]
+].map(([n, zona, lat, lon, km]) => ({ n, zona, lat, lon, km }));
+// lo que dicen quienes nadan allí manda sobre la medida
+const DE_LA_ZONA = { "Praia da Xunqueira": { malos: ["S", "SO"], tope: 20, quien: "la ficha de zona de Jon" }, "Praia de Meira (escaleras)": { malos: ["S", "SO"], tope: 20, quien: "la ficha de zona de Jon" }, "Praia da Robeira": { malos: VIENTO_MALO["Corrubedo"], tope: 29, quien: "la ficha de zona de Vanesa" } };
+const DEL = { N: "norte", NE: "nordeste", E: "este", SE: "sudeste", S: "sur", SO: "suroeste", O: "oeste", NO: "noroeste" };
+const abierto = (s, g) => { const k = ((g % 360) + 360) % 360 / 45, i = Math.floor(k) % 8, f = k - Math.floor(k); return s.km[i] * (1 - f) + s.km[(i + 1) % 8] * f; };
+const lejos = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 82.3);
+const hh = h => String(Math.floor(h)).padStart(2, "0") + ":" + String(Math.round(h % 1 * 60)).padStart(2, "0");
+window.vixiaSitios = SITIOS.map(({ n, zona }) => ({ n, zona }));
+window.vixiaDia = k => { const d = new Date(local(Date.now()).f + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); };
+// salida y puesta del sol aproximadas (±5 min), en hora local
+function sol(f) {
+  const d = new Date(f + "T12:00:00Z"), n = Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5), B = 2 * Math.PI * (n - 81) / 364, r = Math.PI / 180;
+  const ec = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), dec = 23.44 * r * Math.sin(B), fi = 42.3 * r;
+  const medio = 12 + 8.75 / 15 - ec / 60, w = Math.acos((Math.cos(90.83 * r) - Math.sin(fi) * Math.sin(dec)) / (Math.cos(fi) * Math.cos(dec))) / r / 15, desfase = local(d).h - 12;
+  return [medio - w + desfase, medio + w + desfase];
+}
+// qué se espera en un sitio desde la hora h y durante min minutos
+function mirar(s, f, h, min) {
+  const z = datos && (datos.zonas || []).find(x => x.zona === s.zona); if (!z) return null;
+  const fin = h + Math.max(min, 60) / 60, hs = z.horas.map(x => ({ ...x, l: local(x.h) })).filter(x => x.l.f === f && x.l.h > h - 1 && x.l.h <= fin && x.viento != null && x.dir != null);
+  if (!hs.length) return null;
+  const vs = hs.map(x => ({ v: kmh(x.viento), g: x.dir, r: rumbo(x.dir), km: abierto(s, x.dir) })), vmax = Math.max(...vs.map(x => x.v)), vmin = Math.min(...vs.map(x => x.v));
+  const peor = vs.reduce((a, b) => b.v * Math.sqrt(b.km) > a.v * Math.sqrt(a.km) ? b : a), chop = peor.v * Math.sqrt(peor.km), fuerte = vs.reduce((a, b) => b.v > a.v ? b : a);
+  const olas = hs.map(x => x.ola).filter(x => x != null), ola = olas.length ? Math.max(...olas) : null, cielos = hs.map(x => x.cielo), lluvia = hs.reduce((a, x) => a + (x.lluvia || 0), 0);
+  const tormenta = cielos.some(c => TORMENTA.includes(c)), niebla = cielos.some(c => NIEBLA.includes(c)), llueve = cielos.some(c => LLUVIA.includes(c)) || lluvia >= 0.5;
+  const regla = DE_LA_ZONA[s.n], malo = regla && vs.find(x => x.v >= 12 && regla.malos.includes(x.r)), [sale, pone] = sol(f), noche = h < sale || fin > pone;
+  const no = [], ojo = [];
+  if (tormenta) no.push("tormenta");
+  if (vmax >= 29) no.push("viento fuerte, hasta " + Math.round(vmax) + " km/h");
+  if (ola >= 1.5) no.push("ola de " + num(ola, 1) + " m en la zona");
+  if (malo) no.push("viento del " + DEL[malo.r] + ", con el que no se nada aquí según " + regla.quien);
+  if (regla && vmax >= regla.tope && vmax < 29) no.push("viento de " + Math.round(vmax) + " km/h (aquí no se nada a partir de " + regla.tope + ")");
+  const abre = vs.find(x => x.v >= 20 && x.km >= 3); if (abre && !regla && vmax < 29) no.push("viento de " + Math.round(vmax) + " km/h entrando de frente");
+  if (!no.length) { if (vmax >= 20) ojo.push("viento de " + Math.round(vmax) + " km/h"); else if (vs.some(x => x.v >= 12 && x.km >= 1.5)) ojo.push("el viento entra de frente y levanta chop"); }
+  if (ola >= 0.8 && ola < 1.5) ojo.push("ola de " + num(ola, 1) + " m en la zona");
+  if (niebla) ojo.push("niebla: no te verán los barcos"); if (llueve) ojo.push("lluvia" + (lluvia >= 0.5 ? " (" + num(lluvia, 1) + " mm)" : ""));
+  if (noche) ojo.push("parte del baño sería de noche (sol de " + hh(sale) + " a " + hh(pone) + ")");
+  const empuja = vs.find(x => x.v >= 12 && x.km < 1 && abierto(s, x.g + 180) >= 2);
+  return { s, z, nivel: no.length ? 2 : ojo.length ? 1 : 0, no, ojo, vmin, vmax, r: fuerte.r, rp: peor.r, km: peor.km, chop, ola, lluvia, llueve, tormenta, niebla, empuja, nubes: cielos[0] };
+}
+const km = x => x < 1 ? "menos de 1 km" : x < 1.5 ? "1 km más o menos" : "unos " + Math.round(x) + " km";
+const abrigo = m => m.s.zona === "Corrubedo" ? "El abrigo sale de la ficha de zona de Vanesa." : m.km < 1 ? "Al abrigo del " + DEL[m.rp] + ": " + km(m.km) + " de agua por delante." : (m.km < 3 ? "Abrigo a medias del " : "Abierta al ") + DEL[m.rp] + ": el viento llega con " + km(m.km) + " de agua por delante" + (m.km < 3 ? "." : ", que es lo que levanta el chop.");
+const vientoTxt = m => "Viento del " + DEL[m.r] + " " + (Math.round(m.vmin) === Math.round(m.vmax) ? "" : Math.round(m.vmin) + "–") + Math.round(m.vmax) + " km/h" + (m.ola != null ? " · ola " + num(m.ola, 1) + " m en la zona" : "") + " · " + (m.tormenta ? "tormenta" : m.niebla ? "niebla" : m.llueve ? "lluvia" : "sin lluvia");
+function marea(z, f, h) {
+  const t = z.mareas.map(m => ({ ...m, l: local(m.h) })), d = t.find(m => m.l.f > f || m.l.f === f && m.l.h >= h); if (!d) return "";
+  return "Marea " + (d.tipo === "pleamar" ? "subiendo" : "bajando") + ": " + d.tipo + " a las " + d.l.txt + (d.altura != null ? " (" + num(d.altura, 1) + " m)" : "");
+}
+const calculada = () => { const t = datos && datos.pedido && local(datos.pedido); return t ? ", calculada el " + t.f.slice(8) + "/" + t.f.slice(5, 7) + " a las " + t.txt : ""; };
+const vieja = () => datos && datos.pedido && Date.now() - new Date(datos.pedido) > 30 * 36e5;
+const msDe = (f, h) => { const t = new Date(f + "T" + hh(h) + ":00Z").getTime(); return t - (local(t).h - h + (local(t).f > f ? 24 : 0)) * 36e5; };
+const TIT = ["Condiciones favorables previstas", "Con precaución", "Mejor no aquí a esa hora"], BOLA = ["🟢", "🟠", "🔴"];
+const mejorQue = (a, b) => a.nivel - b.nivel || a.chop - b.chop;
+const lista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " y " + l[l.length - 1];
+const may = t => t[0].toUpperCase() + t.slice(1);
+
+// para la ficha de salida: lo previsto a esa hora
+window.vixiaCondiciones = (zona, sitio, f, hora, min) => {
+  if (!/^\d\d:\d\d$/.test(hora)) return null;
+  const [a, b] = hora.split(":").map(Number), h = a + b / 60, s = SITIOS.find(x => x.zona === zona && x.n === sitio), m = mirar(s || { n: "", zona, km: [0, 0, 0, 0, 0, 0, 0, 0] }, f, h, min); if (!m) return null;
+  const agua = window.vixiaAguaEn ? window.vixiaAguaEn(zona, msDe(f, h)) : null, mar = marea(m.z, f, h);
+  return { lineas: ["Previsión para esa hora (MeteoGalicia" + calculada() + (vieja() ? ", ANTIGUA" : "") + "):", "💨 " + vientoTxt(m), ...(mar ? ["🌊 " + mar] : []), ...(agua != null ? ["🌡 Agua prevista: unos " + Math.round(agua) + " °C"] : []),
+    ...(s ? [BOLA[m.nivel] + " " + TIT[m.nivel] + (m.no.concat(m.ojo).length ? ": " + lista(m.no.concat(m.ojo)) : "") + "."] : m.no.concat(m.ojo).length ? ["⚠ Ojo: " + lista(m.no.concat(m.ojo)) + "."] : []), "Es una previsión: mira el mar antes de entrar."],
+    dato: { lugar: s ? s.n : zona, hora, txt: vientoTxt(m) + ".", agua } };
+};
+
+function opcion(m, desde, f, hora) {
+  const d = document.createElement("div"), t = document.createElement("b"), p = document.createElement("p"), b = document.createElement("button"); d.className = "dOpcion n" + m.nivel;
+  t.textContent = BOLA[m.nivel] + " " + m.s.n + (m.s.zona === m.s.n ? "" : " · " + m.s.zona); const dist = lejos(m.s, desde);
+  p.textContent = "A " + (dist < 10 ? num(dist, 1) : Math.round(dist)) + " km en línea recta. " + vientoTxt(m) + ". " + abrigo(m) + (m.no.concat(m.ojo).length ? " Ojo: " + lista(m.no.concat(m.ojo)) + "." : "") + (m.empuja ? " El viento sopla de tierra: nada pegado a la costa, que empuja hacia fuera." : "");
+  b.type = "button"; b.className = "enlace"; b.textContent = "Mirar esta playa"; b.onclick = () => { $("dSitio").value = m.s.n; pintarDonde(); scrollTo(0, 0); };
+  d.append(t, p, b); return d;
+}
+function pintarDonde() {
+  const s = SITIOS.find(x => x.n === $("dSitio").value), f = $("dDia").value, hora = $("dHora").value, caja = $("dRes"), P = t => Object.assign(document.createElement("p"), { className: "prev-l", textContent: t });
+  if (!datos || !datos.zonas) { caja.replaceChildren(P("Previsión no disponible por ahora.")); return; }
+  if (!s || !hora) { caja.replaceChildren(P("Pon la hora a la que queréis entrar.")); return; }
+  const [a, c] = hora.split(":").map(Number), h = a + c / 60, min = +$("rT").value || 60, m = mirar(s, f, h, min);
+  if (!m) { caja.replaceChildren(P("No hay previsión para ese día y esa hora. La previsión llega hasta pasado mañana y se renueva una vez al día.")); return; }
+  const v = document.createElement("div"); v.className = "prev-ver " + ["verde", "ambar", "rojo"][m.nivel];
+  const q = document.createElement("span"), b = document.createElement("b"), t = document.createElement("span"); q.textContent = BOLA[m.nivel]; b.textContent = TIT[m.nivel];
+  t.append(b, document.createElement("br"), m.no.concat(m.ojo).length ? may(lista(m.no.concat(m.ojo))) + "." : "No se prevé nada que lo desaconseje."); v.append(q, t);
+  const agua = window.vixiaAguaEn ? window.vixiaAguaEn(s.zona, msDe(f, h)) : null, mar = marea(m.z, f, h);
+  const res = [v, P("💨 " + vientoTxt(m) + "."), P("🧭 " + abrigo(m)), P("🌊 " + (mar ? mar + "." : "Sin datos de marea.") + (agua != null ? " Agua prevista: unos " + Math.round(agua) + " °C." : ""))];
+  if (m.empuja) res.push(P("⚠ El viento sopla de tierra hacia el agua: en la orilla parece calma, pero te empuja hacia fuera. Nada pegado a la costa."));
+  if (vieja()) res.push(P("⚠ Previsión antigua: no la uses para decidir."));
+  // otras horas del mismo día con luz
+  if (m.nivel) {
+    const [sale, pone] = sol(f), ahora = local(Date.now()), horas = []; for (let x = Math.ceil(sale); x + min / 60 <= pone; x++) if (f > ahora.f || x > ahora.h) horas.push(x);
+    const l = horas.map(x => ({ x, m: mirar(s, f, x, min) })).filter(x => x.m && x.m.nivel < m.nivel).sort((x, y) => mejorQue(x.m, y.m))[0];
+    res.push(P(l ? "🕐 Ese día, aquí pinta mejor a las " + hh(l.x) + ": " + TIT[l.m.nivel].toLowerCase() + "." : "🕐 Ese día no hay ninguna hora con luz en la que aquí pinte mejor."));
+  }
+  const todas = SITIOS.filter(x => x !== s && lejos(x, s) < 40).map(x => mirar(x, f, h, min)).filter(Boolean).sort(mejorQue), mejores = todas.filter(x => x.s.zona !== s.zona || x.chop < m.chop).filter(x => x.nivel < m.nivel || x.nivel === m.nivel && x.nivel < 2 && x.chop < m.chop * .7);
+  const aqui = mejores.filter(x => x.s.zona === s.zona).slice(0, 1), fuera = mejores.filter(x => x.s.zona !== s.zona).slice(0, 3 - aqui.length);
+  const H = document.createElement("h3"); H.textContent = "Más al abrigo a esa hora"; res.push(H);
+  if (aqui.length + fuera.length) res.push(...[...aqui, ...fuera].map(x => opcion(x, s, f, hora)));
+  else res.push(P(m.nivel === 2 ? "Ninguna de las " + (todas.length + 1) + " playas y rutas de la app a menos de 40 km sale mejor a esa hora. Buen momento para dejarlo para otro día." : "De las playas de la app, esta es de las más abrigadas a esa hora."));
+  const w = document.createElement("a"); w.className = "wasap"; w.target = "_blank"; w.rel = "noopener"; w.href = "https://www.windy.com/?" + s.lat + "," + s.lon + ",12"; w.textContent = "🌬 Compararlo en Windy (mueve la barra hasta las " + hora + ")";
+  const e = document.createElement("button"); e.type = "button"; e.className = "teal"; e.textContent = "Hacer la ficha de esta salida"; e.onclick = () => { if ($("zona").value !== s.zona) { $("zona").value = s.zona; $("zona").dispatchEvent(new Event("change", { bubbles: true })); } window.vixiaSalida({ sitio: s.n, dia: f, hora }); };
+  res.push(w, e, P("Previsión de MeteoGalicia" + calculada() + ". Se cuenta desde la hora de entrada y durante " + Math.max(min, 60) + " min" + (min > 60 ? ", lo que tienes en «Prepara tu sesión»." : ", como mínimo.")));
+  caja.replaceChildren(...res);
+}
+{
+  const zs = [...new Set(SITIOS.map(x => x.zona))];
+  $("dSitio").replaceChildren(...zs.map(z => { const g = document.createElement("optgroup"); g.label = z; g.append(...SITIOS.filter(x => x.zona === z).map(x => new Option(x.n, x.n))); return g; }));
+  const dias = () => { const ds = [0, 1, 2].map(window.vixiaDia), antes = $("dDia").value; if ([...$("dDia").options].map(o => o.value).join() === ds.join()) return; $("dDia").replaceChildren(...ds.map((f, k) => new Option(["Hoy", "Mañana", "Pasado mañana"][k], f))); if (ds.includes(antes)) $("dDia").value = antes; };
+  dias();
+  const ya = local(Date.now()); if (ya.h < 17) $("dHora").value = hh(Math.max(9, Math.ceil(ya.h))); else { $("dDia").selectedIndex = 1; $("dHora").value = "11:00"; }
+  ["dSitio", "dDia", "dHora"].forEach(i => $(i).addEventListener("change", pintarDonde));
+  addEventListener("hashchange", () => { if (location.hash === "#donde") { dias(); pintarDonde(); } });
+  $("zona").addEventListener("change", () => { const x = SITIOS.find(y => y.zona === $("zona").value); if (x && SITIOS.find(y => y.n === $("dSitio").value)?.zona !== x.zona) $("dSitio").value = x.n; pintarDonde(); });
+  document.addEventListener("vixia-prevision", () => { const x = SITIOS.find(y => y.zona === $("zona").value); if (x && !$("dSitio").dataset.ya) { $("dSitio").dataset.ya = 1; $("dSitio").value = x.n; } pintarDonde(); });
+}
+
 if (new Date().getHours() >= 14) franja = "t";
 window.vixiaPrevision = pintarPrev;
 async function cargarPrev() {
   try { const r = await fetch("prevision.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) datos = await r.json(); } catch (e) {}
   // el selector de zona lo rellena la tarjeta del tiempo: esperamos a que tenga opciones
-  const esperar = () => $("zona").disabled ? setTimeout(esperar, 300) : pintarPrev();
+  const esperar = () => $("zona").disabled ? setTimeout(esperar, 300) : (pintarPrev(), pintarDonde(), document.dispatchEvent(new Event("vixia-prevision")));
   esperar();
 }
 cargarPrev();
@@ -2163,8 +2403,8 @@ function pintarBanda() {      // compara lo elegido hoy con el límite de quien 
   if (l) {
     base = "Agua prevista en " + a.zona + ": " + Math.round(a.temp) + " °C. Máximo " + (l.nombre ? "de " + l.nombre : "de partida") + " a esa temperatura: " + tiempo(l.min) + (l.propio ? " (de partida: " + tiempo(l.partida) + ")" : "") + ".";
     if (T > l.min) avisos.push("Has elegido " + tiempo(T) + ": más de lo que " + (l.nombre ? "pone el perfil" : "recomienda la tabla") + " para esta agua.");
-    if (l.sinFrio) avisos.push("El perfil de " + l.nombre + " no incluye agua de menos de 10 °C.");
-    if (l.d && D > l.d) avisos.push("La distancia pasa de los " + (l.d / 1000).toLocaleString("es-ES") + " km del perfil.");
+    if (l.sinFrio) avisos.push("El perfil de " + l.sinFrioDe + " no incluye agua de menos de 10 °C.");
+    if (l.d && D > l.d) avisos.push("La distancia pasa de los " + (l.d / 1000).toLocaleString("es-ES") + " km del perfil más corto.");
   }
   if (s.tipo === "entreno" && T > 60) avisos.push("Más de 1 h: mejor una travesía con kayak y avituallamientos.");
   c.classList.toggle("pasa", avisos.length > 0);
@@ -2212,7 +2452,7 @@ pintar();
 /* Portada: cambio de pantalla, datos en vivo en los botones y aviso de «en marcha» */
 {
 const $ = id => document.getElementById(id), hashInicial = location.hash;
-const TITULOS = { tiempo: "El mar y el tiempo", preparar: "Prepara tu sesión", quien: "Quién va hoy", frio: "Tus límites con el frío", kayak: "Voy en kayak", tierra: "Vigilo desde tierra", sesion: "Mira tu entreno", perfiles: "Tu perfil", dispositivo: "Dispositivo Leutea", nombre: "¿Por qué Leutea?", ayuda: "Si algo va mal" };
+const TITULOS = { tiempo: "El mar y el tiempo", donde: "¿Dónde nadar?", preparar: "Prepara tu sesión", quien: "Quién va hoy", frio: "Tus límites con el frío", kayak: "Voy en kayak", tierra: "Vigilo desde tierra", sesion: "Mira tu entreno", perfiles: "Tu perfil", dispositivo: "Dispositivo Leutea", nombre: "¿Por qué Leutea?", ayuda: "Si algo va mal" };
 const alturas = {}; let actual = null;
 function ver() {
   const v = vistaDeHash(), antes = actual;
