@@ -1,0 +1,32 @@
+{
+ "id": "./",
+ "name": "Leutea · Aguas abiertas",
+ "short_name": "Leutea",
+ "description": "Prepara tu salida a nadar en aguas abiertas",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0f2540",
+ "theme_color": "#0f2540",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-512-relleno.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
