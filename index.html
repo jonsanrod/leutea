@@ -567,6 +567,7 @@ document.body.dataset.vista = vistaDeHash();
     <h2>Quién va hoy</h2>
     <form id="qForm" autocomplete="off">
       <p class="campo" id="qNadoT" style="margin:0 0 6px">Quién nada <small>(uno o varios)</small></p>
+      <p class="encontrado" id="qSinPerfiles" style="margin:0 0 10px" hidden>No hay perfiles guardados en este aparato. Si te diste de alta en otro móvil u ordenador, ábrelo allí, entra en «Tu perfil», pulsa Enviar y abre aquí el enlace. <a href="#perfiles">Crear perfil aquí</a></p>
       <div class="chips" id="qUltima"></div>
       <div class="chips" id="qNadoChips" role="group" aria-labelledby="qNadoT"></div>
       <label class="campo"><small>Toca los perfiles o escribe los nombres, separados por comas</small><input id="qNado" maxlength="200" placeholder="Por ejemplo: Ana, Luis" required></label>
@@ -834,7 +835,7 @@ document.body.dataset.vista = vistaDeHash();
   <section class="tarjeta" id="perfiles">
     <h2>Tu perfil</h2>
     <p style="margin:0 0 8px">Puedes nadar, ir en kayak y vigilar desde tierra: marca todo lo que hagas, sin elegir una sola cosa.</p>
-    <div class="sBanda" style="margin:0 0 12px"><b>🔒 Solo se ve aquí.</b> Tus datos se quedan en este móvil u ordenador: no se envían a nadie, tampoco a Leutea. Quien abra la app en otro aparato no los ve. Solo salen si tú compartes una ficha de salida.</div>
+    <div class="sBanda" style="margin:0 0 12px"><b>🔒 Solo se ve aquí.</b> Tus datos se quedan en este móvil u ordenador: no se envían a nadie, tampoco a Leutea. Quien abra la app en otro aparato no los ve. Solo salen si tú compartes una ficha o pulsas Enviar. Para usar un perfil en otro aparato, pulsa Enviar y abre allí el enlace.</div>
     <div id="pLista"></div>
     <br>
     <button class="navy" id="pNuevo">Crear perfil</button>
@@ -1561,7 +1562,7 @@ function pintarPerfiles() {
     d.className = "persona"; n.textContent = p.nombre; n.style.fontWeight = "600";
     const sm = document.createElement("small"); sm.style.cssText = "display:block;font-weight:400;color:#4a5a66"; sm.textContent = papeles(p).map(x => PAPEL[x][1]).join(" · ") || "sin papel marcado"; n.append(sm); b.style.whiteSpace = "nowrap";
     const boton = (texto, accion) => { const x = document.createElement("button"); x.className = "enlace"; x.type = "button"; x.textContent = texto; x.setAttribute("aria-label", texto + " el perfil de " + p.nombre); x.onclick = accion; return x; };
-    b.append(boton("Editar", () => abrir(p)), "\u00a0\u00a0\u00a0", boton("Borrar", () => {
+    b.append(boton("Editar", () => abrir(p)), "\u00a0\u00a0\u00a0", boton("Enviar", () => enviar(p)), "\u00a0\u00a0\u00a0", boton("Borrar", () => {
       if (!confirm("¿Borrar el perfil de " + p.nombre + "?")) return;
       perfiles = perfiles.filter(q => q !== p); guardar("perfiles", perfiles); if (editando === p) cerrar(); pintarPerfiles(); $("pEstado").textContent = "Perfil borrado.";
     }));
@@ -1572,6 +1573,7 @@ function pintarPerfiles() {
 // Botones con los perfiles guardados: en cada hueco, quien tiene ese papel y quien no ha marcado ninguno
 function proponer(papel) { return perfiles.filter(p => !papeles(p).length || papeles(p).includes(papel)); }
 function pintarChips() {
+  $("qSinPerfiles").hidden = perfiles.length > 0;
   Object.keys(PAPEL).forEach((x, k) => {
     const id = PAPELES[k][0], ya = nombres(id).map(igual);
     $(id + "Chips").replaceChildren(...proponer(x).map(p => {
@@ -1605,6 +1607,32 @@ function abrir(p, nombre = "") {
   $("pColor").value = p?.color || ""; $("pTipo").value = p?.tipo || (p?.t || p?.d ? "corta" : ""); $("pD").value = p?.d ? p.d / 1000 : "";
   $("pFrio").checked = !!p?.frio; BANDAS_P.forEach((b, k) => { const m = p?.tb ? p.tb[k] : p?.t ? Math.min(p.t, b[2]) : b[2]; if (![...$("pT" + k).options].some(o => +o.value === m)) $("pT" + k).add(new Option(tiempo(m), m)); $("pT" + k).value = m; }); verNada();
   $("pNombre").focus();
+}
+// Pasar un perfil a otro aparato: los datos van dentro del enlace, detrás de #, y el navegador no manda esa parte a ningún servidor
+const CAMPOS = { nombre: 30, tel: 20, aviso: 60, color: 60 };
+async function enviar(p) {
+  const url = location.origin + location.pathname + "#perfiles?p=" + encodeURIComponent(JSON.stringify(p));
+  const texto = "Perfil de " + p.nombre + " para Leutea. Ábrelo en el aparato donde lo quieras guardar: " + url;
+  if (!confirm("El enlace lleva todos los datos del perfil de " + p.nombre + ", también teléfonos. Mándalo solo a quien deba tenerlos. ¿Seguir?")) return;
+  try {
+    if (navigator.share) { await navigator.share({ text: texto }); $("pEstado").textContent = "Ábrelo en el otro aparato y pulsa Guardar."; }
+    else { await navigator.clipboard.writeText(texto); $("pEstado").textContent = "Enlace copiado: pégalo en un mensaje y ábrelo en el otro aparato."; }
+  } catch (e) { $("pEstado").textContent = e.name === "AbortError" ? "No se ha enviado." : "⚠ No se ha podido compartir desde este navegador."; }
+}
+function recibir() {
+  const m = location.hash.match(/^#perfiles\?p=(.+)$/); if (!m) return;
+  history.replaceState(null, "", "#perfiles");
+  let x = null; try { x = JSON.parse(decodeURIComponent(m[1])); } catch (e) {}
+  if (!x || typeof x.nombre !== "string" || !x.nombre.trim()) { $("pEstado").textContent = "⚠ El enlace del perfil está incompleto. Pide que te lo manden otra vez."; return; }
+  const p = {}; for (const c in CAMPOS) p[c] = typeof x[c] === "string" ? x[c].trim().slice(0, CAMPOS[c]) : "";
+  p.papeles = papeles(x);
+  if (TIPOS_N[x.tipo]) { p.tipo = x.tipo; p.d = +x.d > 0 && +x.d <= 1e5 ? Math.round(+x.d) : null; p.frio = x.frio === true; p.tb = BANDAS_P.map((b, k) => { const t = Array.isArray(x.tb) ? +x.tb[k] : 0; return b[3].includes(t) ? t : b[2]; }); }
+  const caja = document.createElement("div"), t = document.createElement("p"), si = document.createElement("button"), no = document.createElement("button"), ya = buscar(p.nombre);
+  caja.className = "sBanda"; caja.id = "pRecibido"; caja.style.marginBottom = "12px"; t.style.margin = "0 0 10px";
+  t.textContent = "Te han enviado el perfil de " + p.nombre + [p.papeles.map(k => PAPEL[k][1]).join(", "), p.color, p.tel].filter(Boolean).map(z => " · " + z).join("") + ". " + (ya ? "Ya tienes uno con ese nombre: se cambiará por este." : "¿Lo guardas en este aparato?");
+  si.type = no.type = "button"; si.className = "teal"; si.textContent = ya ? "Cambiar por este" : "Guardar aquí"; no.className = "enlace"; no.textContent = "No guardar";
+  si.onclick = () => { perfiles = [...perfiles.filter(q => igual(q.nombre) !== igual(p.nombre)), p]; const ok = guardar("perfiles", perfiles); caja.remove(); pintarPerfiles(); document.dispatchEvent(new Event("vixia-agua")); $("pEstado").textContent = ok ? "Guardado: " + p.nombre + ". Ya sale en «Quién va hoy»." : "⚠ Este navegador no deja guardar: el perfil se perderá al cerrar."; };
+  no.onclick = () => caja.remove(); caja.append(t, si, no); $("pLista").before(caja);
 }
 function cerrar() { editando = null; $("pForm").hidden = true; $("pNuevo").hidden = false; }
 
@@ -1741,7 +1769,7 @@ $("qHora").value = new Date().toTimeString().slice(0, 5);
 pintarDias(); pintarSitios(); addEventListener("hashchange", pintarDias);
 $("zona").addEventListener("change", pintarSitios); document.addEventListener("vixia-prevision", () => { pintarSitios(); repasar(); });
 { const nadan = perfiles.filter(p => papeles(p).includes("nado")); if (nadan.length === 1) $("qNado").value = nadan[0].nombre; }   // un solo nadador guardado: ya sale puesto
-pintarPerfiles();
+pintarPerfiles(); recibir();
 window.vixiaSalida = d => { pintarDias(); pintarSitios(); $("qSitio").value = d.sitio; $("qDia").value = d.dia; $("qHora").value = d.hora; $("qForm").dispatchEvent(new Event("input")); location.hash = "#quien"; };
 }
 </script>
