@@ -1,2 +1,2 @@
-# vixia-app
-App web de VIXÍA: ajustes de sesión por Bluetooth (Chrome en Android)
+# Leutea
+App web para preparar y vigilar salidas a nado en aguas abiertas: https://jonsanrod.github.io/leutea/
