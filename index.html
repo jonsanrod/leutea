@@ -288,6 +288,7 @@
   .tBotones { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; } .tBotones button, .tBotones a { flex:1 1 140px; }
   .tTel { display:inline-block; font-weight:700; }
   .tBotones .secundario, #tLeer { margin-top:0; color:var(--teal); border-color:var(--teal); }
+  .persona { flex-wrap:wrap; } .persona > span:first-child { flex:1 1 150px; min-width:0; overflow-wrap:anywhere; }
   .tLista { display:grid; gap:8px; margin:8px 0; } .tLista > button { margin:0; }
   .tFila { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:10px 12px; border:2px solid #cfdce5; border-radius:12px; background:#fff; }
   .tFila.agua { border-color:var(--teal2); } .tFila.ambar { border-color:#ff7a1a; background:#fff8ec; } .tFila.rojo { border-color:#d62828; background:#fde8e8; } .tFila.fuera { border-color:#17633a; background:#e3f6ea; } .tFila.baja { opacity:.7; }
@@ -687,9 +688,17 @@ document.body.dataset.vista = vistaDeHash();
       </ul>
     </details>
     <div id="kParado">
+      <p class="hora" id="kDesdeFicha" hidden>✓ Datos rellenados desde la ficha que te han enviado. Revísalos.</p>
+      <details class="kChequeo">
+        <summary>¿Te han enviado la ficha?</summary>
+        <p class="hora">Lo más rápido es abrir el enlace para el kayak que viene al final. Si no, pega aquí el mensaje entero.</p>
+        <textarea id="kPegar" rows="4" style="width:100%;font:inherit" aria-label="Texto de la ficha" placeholder="Pega aquí el texto de la ficha «Leutea · Salida a nadar»"></textarea>
+        <p class="hora" id="kLeerMal" hidden>⚠ Ahí no encuentro los nombres. Pega el mensaje entero.</p>
+        <button class="secundario" id="kLeer" type="button" style="margin-top:8px;color:var(--teal);border-color:var(--teal)">Rellenar con la ficha</button>
+      </details>
       <label class="campo">Quién nada <small>(si son varios, separa los nombres con comas)</small><input id="kNadador" maxlength="300" placeholder="Ana, Luis"></label>
       <p class="hora" style="margin-top:-6px">Ve solo con quienes vayan juntos. Si dos nadadores llevan ritmos distintos, un kayak no puede cuidar de los dos: hace falta otro.</p>
-      <label class="campo">Kayakista<input id="kKayakista" maxlength="30" placeholder="Tu nombre"></label>
+      <label class="campo">Kayakista<input id="kKayakista" maxlength="100" placeholder="Tu nombre"></label>
       <label class="campo">¿Cuántos avituallamientos vais a hacer?
         <select id="kNum" class="kSel"></select></label>
       <p class="hora" style="margin-top:-6px">Para cada uno eliges a qué minuto va y qué toma el nadador.</p>
@@ -875,7 +884,9 @@ document.body.dataset.vista = vistaDeHash();
     <button class="enlace" type="button" id="pPegar">Me han enviado un perfil: pegar el enlace</button>
     <form id="pForm" autocomplete="off" hidden>
       <br>
-      <label class="campo">Nombre<input id="pNombre" maxlength="30" required></label>
+      <label class="campo">Nombre y apellidos<input id="pCompleto" maxlength="60" autocomplete="off"></label>
+      <label class="campo">Alias <small>(así sales en la ficha de la salida: tu nombre, un mote, lo que quieras)</small><input id="pNombre" maxlength="30" required></label>
+      <p class="hora" style="margin-top:-6px">Si te registras en la nube, los apellidos sirven para no confundirte con otra persona que se llame igual. Los ven el administrador y las personas aprobadas que te busquen; en la ficha sale solo el alias.</p>
       <fieldset class="pNada">
         <legend>Qué haces</legend>
         <p class="hora" style="margin:0 0 4px">Marca una, dos o las tres.</p>
@@ -954,19 +965,19 @@ document.body.dataset.vista = vistaDeHash();
     <h2>Privacidad</h2>
     <p><b>Sin registro</b>, tus perfiles se quedan en tu móvil u ordenador y nadie más los ve. Lo que sigue es para quien se da de alta en la nube.</p>
     <p><b>Responsable:</b> Jon Santarén, creador de Leutea. Para cualquier duda o petición, escríbele con <a href="https://docs.google.com/forms/d/e/1FAIpQLSfFKUtCpHl_-IrBwRB9WC3XPgTUrhtacanXDVsBdKnuORTJWQ/viewform" target="_blank" rel="noopener">este formulario</a>.</p>
-    <p><b>Qué se guarda:</b> tu correo, tu nombre y lo que pongas en tu perfil: papeles, teléfono, a quién avisar, cómo se te ve en el agua, distancia y tiempos máximos. Solo el nombre es obligatorio. Si pones el teléfono de otra persona para avisarla, pídele permiso antes. También se guardan las invitaciones a salidas. No se guardan tus entrenos ni tu posición.</p>
+    <p><b>Qué se guarda:</b> tu correo, tu nombre y apellidos, tu alias y lo que pongas en tu perfil: papeles, teléfono, a quién avisar, cómo se te ve en el agua, distancia y tiempos máximos. Solo son obligatorios el nombre con apellidos y el alias. Si pones el teléfono de otra persona para avisarla, pídele permiso antes. También se guardan las invitaciones a salidas. No se guardan tus entrenos ni tu posición.</p>
     <p><b>Para qué:</b> para que tengas tu perfil en cualquier aparato y podáis organizar salidas. La base es tu consentimiento, que puedes retirar cuando quieras. No se vende ni se usa para publicidad.</p>
     <p><b>Quién lo ve:</b></p>
     <ul class="lista">
       <li><b>Tú y el administrador</b> (Jon): tu ficha completa.</li>
-      <li><b>Las personas que él ha aprobado:</b> solo tu nombre y tus papeles, y solo si dejas marcada la casilla para que te encuentren.</li>
+      <li><b>Las personas que él ha aprobado:</b> solo tu nombre y apellidos, tu alias y tus papeles, y solo si dejas marcada la casilla para que te encuentren.</li>
       <li><b>Quien te invita a una salida:</b> si aceptas, los datos que dice la invitación. Puede incluirlos en la ficha que comparte.</li>
       <li><b>Google</b>, que presta el servicio (Firebase) y guarda los datos. El correo y el acceso se pueden tratar en Estados Unidos.</li>
     </ul>
     <p><b>Cuánto tiempo:</b> hasta que borres tu registro. Las invitaciones de días pasados se borran la siguiente vez que abra la app una de las dos personas.</p>
     <p><b>Tus derechos:</b> en «Tu perfil» puedes ver y cambiar tus datos, ocultarte del buscador y borrar tu registro. También puedes pedirlo con el formulario y, si crees que no se respetan, reclamar ante la <a href="https://www.aepd.es/" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
     <p><b>Edad:</b> hay que tener 14 años o más para registrarse.</p>
-    <p class="hora">Versión del 1 de enero de 2027.</p>
+    <p class="hora">Versión del 2 de enero de 2027.</p>
   </section>
   <a class="sigue" href="#perfiles">Ir a tu perfil ›</a>
   </div>
@@ -1616,7 +1627,7 @@ function pintarPerfiles() {
   $("pLista").replaceChildren(...perfiles.map(p => {
     const d = document.createElement("div"), n = document.createElement("span"), b = document.createElement("span");
     d.className = "persona"; n.textContent = p.nombre; n.style.fontWeight = "600";
-    if (p.yo) n.textContent += " (tú)"; const sm = document.createElement("small"); sm.style.cssText = "display:block;font-weight:400;color:#4a5a66"; sm.textContent = papeles(p).map(x => PAPEL[x][1]).join(" · ") || "sin papel marcado"; n.append(sm); b.style.whiteSpace = "nowrap";
+    if (p.yo) n.textContent += " (tú)"; const sm = document.createElement("small"); sm.style.cssText = "display:block;font-weight:400;color:#4a5a66"; sm.textContent = [p.completo, papeles(p).map(x => PAPEL[x][1]).join(" · ") || "sin papel marcado"].filter(Boolean).join(" · "); n.append(sm); b.style.whiteSpace = "nowrap";
     const boton = (texto, accion) => { const x = document.createElement("button"); x.className = "enlace"; x.type = "button"; x.textContent = texto; x.setAttribute("aria-label", texto + " el perfil de " + p.nombre); x.onclick = accion; return x; };
     b.append(boton("Editar", () => abrir(p)), "\u00a0\u00a0\u00a0", boton("Enviar", () => enviar(p)), ...(p.yo ? [] : ["\u00a0\u00a0\u00a0", boton("Borrar", () => {
       if (!confirm("¿Borrar el perfil de " + p.nombre + "?")) return;
@@ -1652,14 +1663,17 @@ function pintarChips() {
 }
 // personas registradas que encajan con lo que se está escribiendo (el último nombre de la lista)
 const turno = {};
+const before = id => [...$(id).value.split(/,|;|\s+y\s+/).slice(0, -1).map(x => x.trim()).filter(Boolean), ...PAPELES.filter(([x, box]) => x !== id && (!box || $(box).checked)).flatMap(([x]) => nombres(x))];       // quién está ya puesto en esta salida
 function sugerir(id) {
   clearTimeout(turno[id]); const caja = $(id + "Sug"); caja.replaceChildren(); const N = window.leuteaNube, t = $(id).value.split(/,|;|\s+y\s+/).pop().trim();
-  if (!N?.puede() || igual(t).length < 2 || N.conocido(t, $("qDia").value)) return;
+  if (!N?.puede() || igual(t).length < 2 || (N.conocido(t, $("qDia").value) && !before(id).some(n => igual(n) === igual(t)))) return;   // ya elegido, salvo que se busque a otra persona que se llama igual
   turno[id] = setTimeout(async () => {
     let l = []; try { l = await N.buscar(t, { qNado: "nado", qKayak: "kayak", qTierra: "tierra" }[id]); } catch (e) { $("qEstado").textContent = "⚠ " + N.texto(e); }
     if ($(id).value.split(/,|;|\s+y\s+/).pop().trim() !== t) return;
-    const ya = nombres(id).slice(0, -1).map(igual);
-    caja.replaceChildren(...l.filter(x => !ya.includes(igual(x.nombre)) && !buscar(x.nombre)).map(x => { const b = document.createElement("button"); b.type = "button"; b.textContent = "👤 " + x.nombre + (x.papeles.length ? " · " + x.papeles.map(k => PAPEL[k][1]).join(", ") : ""); b.onclick = () => { N.elegir(x.nombre, x.uid); caja.replaceChildren(); poner(id, [...nombres(id).slice(0, -1), x.nombre]); }; return b; }));
+    const ya = before(id).map(igual), used = before(id).map(n => N.elegido(n)), taken = n => ya.includes(igual(n)) || !!buscar(n), same = x => l.filter(y => igual(y.nombre) === igual(x.nombre)).length > 1;
+    // si el alias está repetido, en esta ficha sale con sus apellidos; si tampoco los tiene, no se puede distinguir y no se ofrece
+    const label = x => !taken(x.nombre) && !same(x) ? x.nombre : clean(x.completo || "") || (same(x) && !taken(x.nombre) ? x.nombre : "");
+    caja.replaceChildren(...l.map(x => [x, label(x)]).filter(([x, n]) => n && !taken(n) && !used.includes(x.uid) && !(x.completo && perfiles.some(p => igual(p.completo || "") === igual(x.completo)))).map(([x, n]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = "👤 " + [x.nombre, x.completo, x.papeles.map(k => PAPEL[k][1]).join(", ")].filter(Boolean).join(" · "); b.onclick = () => { N.elegir(n, x.uid); caja.replaceChildren(); poner(id, [...nombres(id).slice(0, -1), n]); }; return b; }));
   }, 300);
 }
 // puente con nube.js
@@ -1667,7 +1681,7 @@ window.leuteaPerfiles = {
   hoy: () => hoyMas(0), lista: () => perfiles,
   guardarMio(p) { const q = { nombre: "", tel: "", aviso: "", color: "", ...p, yo: true }; perfiles = [...perfiles.filter(x => !x.yo && igual(x.nombre) !== igual(q.nombre)), q]; guardar("perfiles", perfiles); pintarPerfiles(); document.dispatchEvent(new Event("vixia-agua")); },
   quitarMio() { perfiles = perfiles.filter(x => !x.yo); guardar("perfiles", perfiles); cerrar(); pintarPerfiles(); },
-  abrirMio() { const p = perfiles.find(x => x.yo); if (p) abrir(p); }, crearMio(visible) { volverA = null; abrir(null); mioNuevo = { visible }; }
+  abrirMio() { const p = perfiles.find(x => x.yo); if (p) abrir(p); }, crearMio(visible) { volverA = null; abrir(null); mioNuevo = { visible }; $("pCompleto").required = true; }
 };
 let pidiendo = null;
 function cargarNube() { return pidiendo ||= import("./nube.js").catch(e => { pidiendo = null; throw e; }); }   // Firebase solo se carga si alguien se registra
@@ -1682,13 +1696,16 @@ function abrir(p, nombre = "") {
   const suyos = p ? papeles(p) : volverA ? [Object.keys(PAPEL)[PAPELES.findIndex(x => x[0] === volverA)]] : [];
   for (const x in PAPEL) $(PAPEL[x][0]).checked = suyos.includes(x);
   $("pSiNadas").hidden = !$("pNado").checked;
-  $("pNombre").value = p ? p.nombre : nombre; $("pTel").value = p?.tel || ""; $("pAviso").value = p?.aviso || "";
+  $("pNombre").value = p ? p.nombre : nombre; $("pCompleto").value = p?.completo || ""; $("pCompleto").required = !!(p?.yo); $("pTel").value = p?.tel || ""; $("pAviso").value = p?.aviso || "";
   $("pColor").value = p?.color || ""; $("pTipo").value = p?.tipo || (p?.t || p?.d ? "corta" : ""); $("pD").value = p?.d ? p.d / 1000 : "";
   $("pFrio").checked = !!p?.frio; BANDAS_P.forEach((b, k) => { const m = p?.tb ? p.tb[k] : p?.t ? Math.min(p.t, b[2]) : b[2]; if (![...$("pT" + k).options].some(o => +o.value === m)) $("pT" + k).add(new Option(tiempo(m), m)); $("pT" + k).value = m; }); verNada();
-  $("pNombre").focus();
+  $("pCompleto").focus();
 }
+// el alias no puede llevar comas ni «y»: en la ficha separan a una persona de otra
+const clean = x => x.replace(/[,;()·]/g, " ").replace(/\s+[ye](?=\s)/gi, " ").replace(/\s+/g, " ").trim();
+$("pCompleto").onchange = () => { if (!$("pNombre").value.trim()) $("pNombre").value = clean($("pCompleto").value).split(" ")[0].slice(0, 30); };
 // Pasar un perfil a otro aparato: los datos van dentro del enlace, detrás de #, y el navegador no manda esa parte a ningún servidor
-const CAMPOS = { nombre: 30, tel: 20, aviso: 60, color: 60 };
+const CAMPOS = { nombre: 30, completo: 60, tel: 20, aviso: 60, color: 60 };
 async function enviar(p) {
   const url = location.origin + location.pathname + "#perfiles?p=" + encodeURIComponent(JSON.stringify(p));
   const texto = "Perfil de " + p.nombre + " para Leutea. Ábrelo en el aparato donde lo quieras guardar: " + url;
@@ -1721,10 +1738,10 @@ $("pNuevo").onclick = () => { volverA = null; abrir(null); };
 $("pCancelar").onclick = () => { cerrar(); if (volverA) { volverA = null; location.hash = "#quien"; } };
 $("pForm").onsubmit = e => {
   e.preventDefault();
-  const p = { nombre: $("pNombre").value.trim(), tel: $("pTel").value.trim(), aviso: $("pAviso").value.trim(), color: $("pColor").value.trim(), ...(editando?.yo || mioNuevo ? { yo: true } : {}), papeles: Object.keys(PAPEL).filter(x => $(PAPEL[x][0]).checked), ...($("pNado").checked && $("pTipo").value ? { tipo: $("pTipo").value, d: Math.round($("pD").value * 1000) || null, frio: $("pFrio").checked, tb: BANDAS_P.map((b, k) => k < 2 || $("pFrio").checked ? +$("pT" + k).value : b[2]) } : {}) };
+  const p = { nombre: clean($("pNombre").value), completo: $("pCompleto").value.replace(/\s+/g, " ").trim(), tel: $("pTel").value.trim(), aviso: $("pAviso").value.trim(), color: $("pColor").value.trim(), ...(editando?.yo || mioNuevo ? { yo: true } : {}), papeles: Object.keys(PAPEL).filter(x => $(PAPEL[x][0]).checked), ...($("pNado").checked && $("pTipo").value ? { tipo: $("pTipo").value, d: Math.round($("pD").value * 1000) || null, frio: $("pFrio").checked, tb: BANDAS_P.map((b, k) => k < 2 || $("pFrio").checked ? +$("pT" + k).value : b[2]) } : {}) };
   if (!p.nombre) return;
   const otro = buscar(p.nombre);
-  if (otro && otro !== editando) { $("pEstado").textContent = "⚠ Ya hay un perfil con ese nombre. Usa otro, por ejemplo con la inicial del apellido."; return; }
+  if (otro && otro !== editando) { $("pEstado").textContent = "⚠ Ya hay un perfil con ese alias. Usa otro, por ejemplo con la inicial del apellido."; return; }
   perfiles = [...perfiles.filter(q => q !== editando), p];
   const ok = guardar("perfiles", perfiles), alta = mioNuevo;
   if (p.yo) document.dispatchEvent(new CustomEvent("leutea-perfil", { detail: { ...p, ...(alta ? { nuevoMio: true, visible: alta.visible } : {}) } }));
@@ -1740,6 +1757,7 @@ function pintarInfo(id) {
   const info = $(id + "Info"), lista = nombres(id);
   pintarChips();
   info.hidden = !lista.length;
+  const raw = $(id).value.split(/,|;|\s+y\s+/).map(x => x.trim()).filter(Boolean), twice = lista.filter(n => raw.filter(x => igual(x) === igual(n)).length > 1);
   info.replaceChildren(...lista.map(nombre => {
     const d = document.createElement("span"), p = quienEs(nombre), N = window.leuteaNube; d.style.display = "block";
     if (p) {
@@ -1756,6 +1774,7 @@ function pintarInfo(id) {
     }
     return d;
   }));
+  if (twice.length) { const d = document.createElement("b"); d.style.cssText = "display:block;color:#b3261e"; d.textContent = "⚠ Has escrito dos veces " + juntos(twice) + ". Si son dos personas, añade el apellido: ahora solo cuenta una."; info.prepend(d); }
 }
 // El perfil dice hasta dónde puede llegar; lo que se nada hoy se elige en «Prepara tu sesión». Aquí solo se baja si se pasa, nunca se sube:
 // si subiera solo, quien vigila en tierra esperaría horas de más.
@@ -1803,7 +1822,7 @@ function ficha() {
     ...sinConfirmar(todos, dia), "", ...(cond ? cond.lineas : ["Sin previsión del mar para esa hora: míralo antes de entrar."]),
     "", "Si a la hora de salida no hay noticias y no " + (nado.length > 1 ? "contestan" : "contesta") + ", llama al 112.",
     "", "Quien vigila desde tierra puede abrir esto en Leutea: " + enlaceTierra({ n: nom(nado), z: lugar, c: colores, h: $("qHora").value, t: T, l: enlace })].join("\n");
-  if (kayak.length && window.vixiaSesion && window.vixiaSesion().tipo === "travesia") texto += "\nPara el kayak, el modo Acompaño ya preparado: " + window.vixiaSesion().enlaceKayak(nom(nado), nom(kayak), lugar);
+  if (kayak.length && window.vixiaSesion) texto += "\n\nQuien va en kayak puede abrir esto en Leutea: " + window.vixiaSesion().enlaceKayak(nom(nado), nom(kayak), lugar, window.vixiaSesion().tipo === "travesia");   // los avituallamientos solo son de las travesías
   return { texto, dia, todos, nado: nado.map(q => q.nombre), kayak: kayak.map(q => q.nombre), tierra: tierra.map(q => q.nombre), prev: cond?.dato || null };
 }
 // WhatsApp a cada uno: una web no puede enviar sola a varias personas; abre el chat con la ficha escrita y se pulsa enviar
@@ -2041,6 +2060,7 @@ setInterval(tic, 1000);
 
 // puente con «Acompaño»: el kayakista marca en la misma lista
 window.leuteaGroup = {
+  parse: parseSheet,
   start(names, max, zona) { const now = Date.now(); if (v && !v.fin) { const l = people(names, { plan: now, max, entra: 0 }).filter(p => !v.lista.some(q => q.n.toLowerCase() === p.n.toLowerCase())); if (l.length) { v.lista.push(...l); note("Añado a " + join(l.map(p => p.n))); } paint(); } else if (split(names).length) begin(people(names, { plan: now, max, entra: now }), { z: zona }, "kayak"); },
   missing: () => v && !v.fin ? active().map(p => p.n) : [],
   lines: () => v && v.lista ? lines(v.lista) : [],
@@ -2434,16 +2454,25 @@ let plan = [];
 plan = [{ min: 30, tipos: ["Líquido"] }, { min: 30, tipos: ["Líquido"] }];   // propuesta inicial: se cambia con el desplegable
 try { const g = JSON.parse(localStorage.getItem(CLAVE_PLAN) || "null"); if (g) { plan = (g.plan || []).map(a => ({ min: a.min, tipos: aLista(a.tipos || a.tipo) })); $("kNadador").value = g.nadador || ""; $("kKayakista").value = g.kayakista || ""; } } catch (e) {}
 // abierto desde el enlace de la ficha (travesía con kayak): nombres y plan ya puestos, salvo que haya una travesía en marcha
+function readLink(code) {
+  const q = new URLSearchParams(code);
+  if (q.get("n")) $("kNadador").value = q.get("n").slice(0, 300);
+  if (q.get("k")) $("kKayakista").value = q.get("k").slice(0, 100);
+  maxLink = Math.min(960, +q.get("t") || 0); zonaLink = (q.get("z") || "").slice(0, 80);
+  if (q.has("p")) plan = q.get("p").split(",").filter(Boolean).slice(0, 24).map(x => { const [m, ts] = x.split("."); return { min: MINUTOS.includes(+m) ? +m : 30, tipos: (ts || "").split("-").filter(Boolean).map(Number).filter(i => TIPOS[i]).map(i => TIPOS[i]) }; });
+}
 if (location.hash.startsWith("#kayak?")) {
   let enMarcha = null; try { enMarcha = JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) {}
-  if (!(enMarcha && !enMarcha.fin)) {
-    const q = new URLSearchParams(location.hash.slice(7));
-    if (q.get("n")) $("kNadador").value = q.get("n").slice(0, 300);
-    if (q.get("k")) $("kKayakista").value = q.get("k").slice(0, 30);
-    maxLink = Math.min(960, +q.get("t") || 0); zonaLink = (q.get("z") || "").slice(0, 80);
-    if (q.has("p")) plan = q.get("p").split(",").filter(Boolean).slice(0, 24).map(x => { const [m, ts] = x.split("."); return { min: MINUTOS.includes(+m) ? +m : 30, tipos: (ts || "").split("-").filter(Boolean).map(Number).filter(i => TIPOS[i]).map(i => TIPOS[i]) }; });
-  }
+  if (!(enMarcha && !enMarcha.fin)) { readLink(location.hash.slice(7)); $("kDesdeFicha").hidden = false; }
 }
+// la misma ficha que recibe quien vigila desde tierra, pegada a mano
+$("kLeer").onclick = () => {
+  const txt = $("kPegar").value, link = txt.match(/#kayak\?(\S+)/), d = window.leuteaGroup.parse(txt);
+  if (link) readLink(link[1]);
+  else if (d.n) { const k = (txt.match(/^Kayak:\s*(.+)$/m) || [])[1]; readLink(new URLSearchParams({ n: d.n, t: d.t || "", z: d.z || "", k: !k || k.trim() === "no" ? "" : k.replace(/\s*\([^)]*\)/g, "").split(" · ")[0] })); }
+  const ok = !!(link || d.n); $("kDesdeFicha").hidden = !ok; $("kLeerMal").hidden = ok;
+  if (ok) { $("kPegar").value = ""; $("kNum").value = plan.length; pintarPlan(); }
+};
 $("kNum").replaceChildren(...Array.from({ length: 25 }, (_, n) => opcion(n, n === 0 ? "Ninguno" : n, n === plan.length)));
 function guardarPlan() { try { localStorage.setItem(CLAVE_PLAN, JSON.stringify({ plan, nadador: $("kNadador").value.trim(), kayakista: $("kKayakista").value.trim() })); } catch (e) {}  document.dispatchEvent(new Event("vixia-plan")); }
 window.vixiaPlan = () => plan.map(a => ({ min: a.min, tipos: [...a.tipos] }));
@@ -2681,7 +2710,7 @@ window.vixiaSesion = () => ({
     ...(s.tipo === "travesia" ? ["Travesía con kayak · avituallamientos: " + planTexto()] : []),
     ...(vuelta().txt ? ["Aviso de vuelta: " + (s.vuelta === "T" ? "a mitad de sesión (" + tiempo(Math.round(+$("rT").value / 2)) + ")" : "a mitad de distancia (" + Math.round(+$("rD").value / 2) + " m)")] : [])
   ],
-  enlaceKayak: (n, k, z) => location.origin + location.pathname + "#kayak?" + new URLSearchParams({ n, k, t: $("rT").value, z: z || "", p: window.vixiaPlanCodigo ? window.vixiaPlanCodigo() : "" }).toString()
+  enlaceKayak: (n, k, z, conPlan) => location.origin + location.pathname + "#kayak?" + new URLSearchParams({ n, k, t: $("rT").value, z: z || "", p: conPlan && window.vixiaPlanCodigo ? window.vixiaPlanCodigo() : "" }).toString()
 });
 pintar();
 }
