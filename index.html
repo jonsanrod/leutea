@@ -288,6 +288,12 @@
   .tBotones { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; } .tBotones button, .tBotones a { flex:1 1 140px; }
   .tTel { display:inline-block; font-weight:700; }
   .tBotones .secundario, #tLeer { margin-top:0; color:var(--teal); border-color:var(--teal); }
+  .tLista { display:grid; gap:8px; margin:8px 0; } .tLista > button { margin:0; }
+  .tFila { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:10px 12px; border:2px solid #cfdce5; border-radius:12px; background:#fff; }
+  .tFila.agua { border-color:var(--teal2); } .tFila.ambar { border-color:#ff7a1a; background:#fff8ec; } .tFila.rojo { border-color:#d62828; background:#fde8e8; } .tFila.fuera { border-color:#17633a; background:#e3f6ea; } .tFila.baja { opacity:.7; }
+  .tNom { flex:1 1 150px; min-width:0; } .tNom b { display:block; font-size:1.08rem; color:var(--navy); overflow-wrap:anywhere; } .tNom small { display:block; color:#4a5b69; line-height:1.3; }
+  .tAcc { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; } .tAcc button { width:auto; margin:0; min-height:44px; } .tAcc .teal, .tAcc .naranja { padding:8px 14px; font-size:.98rem; }
+  #tSalio:disabled { opacity:.55; }
   .kLog { list-style:none; margin:8px 0 0; padding:0; font-size:.88rem; color:#14212b; }
   .kLog li { padding:4px 0; border-bottom:1px solid #e3ebf1; }
   .kLog li b { font-family:Oswald, system-ui, sans-serif; color:var(--teal); margin-right:6px; }
@@ -614,6 +620,7 @@ document.body.dataset.vista = vistaDeHash();
       <p class="hora">Para que llegue a todos de una vez, elige vuestro grupo de WhatsApp. También puedes mandarla a cada uno:</p>
       <div id="qWasap"></div>
       <p class="hora" id="qSinTel" hidden></p>
+      <div class="sBanda" id="qFaltan" hidden><p id="qFaltanTxt" style="margin:0 0 10px"></p><button class="teal" id="qAlta" type="button">Mandarles el enlace para darse de alta</button></div>
     </div>
   </section>
   <a class="sigue" href="#perfiles">Guardar tus datos en un perfil ›</a>
@@ -680,7 +687,8 @@ document.body.dataset.vista = vistaDeHash();
       </ul>
     </details>
     <div id="kParado">
-      <label class="campo">Nadador o nadadora<input id="kNadador" maxlength="30" placeholder="Nombre"></label>
+      <label class="campo">Quién nada <small>(si son varios, separa los nombres con comas)</small><input id="kNadador" maxlength="300" placeholder="Ana, Luis"></label>
+      <p class="hora" style="margin-top:-6px">Ve solo con quienes vayan juntos. Si dos nadadores llevan ritmos distintos, un kayak no puede cuidar de los dos: hace falta otro.</p>
       <label class="campo">Kayakista<input id="kKayakista" maxlength="30" placeholder="Tu nombre"></label>
       <label class="campo">¿Cuántos avituallamientos vais a hacer?
         <select id="kNum" class="kSel"></select></label>
@@ -701,6 +709,7 @@ document.body.dataset.vista = vistaDeHash();
         <p class="kObsAviso" id="kObsAviso" hidden></p>
         <button class="teal" id="kObsListo" type="button">Listo, seguimos</button>
       </div>
+      <div id="kGrupo" hidden><h3>Nadadores</h3><div class="tLista" id="kLista"></div></div>
       <h3>¿Cómo va el nadador?</h3>
       <div class="kEstados" id="kEstados"></div>
       <div class="kAyuda" id="kAyuda" hidden>
@@ -753,7 +762,8 @@ document.body.dataset.vista = vistaDeHash();
         <textarea id="tPegar" rows="4" style="width:100%;margin-top:8px;font:inherit" placeholder="Pega aquí el texto de la ficha «Leutea · Salida a nadar»"></textarea>
         <button class="secundario" id="tLeer" type="button" style="margin-top:8px">Rellenar con la ficha</button>
       </details>
-      <label class="campo">Quién nada<input id="tNado" maxlength="60" placeholder="Nombre (o nombres)"></label>
+      <label class="campo">Quién nada <small>(si sois varios, separa los nombres con comas)</small><input id="tNado" maxlength="300" placeholder="Ana, Luis, Eva"></label>
+      <p class="hora" id="tCuantos" style="margin-top:-6px" hidden></p>
       <label class="campo">Zona<input id="tZona" maxlength="60" placeholder="Playa o zona"></label>
       <label class="campo">Cómo se le ve <small>(gorro, boya)</small><input id="tColor" maxlength="60"></label>
       <label class="campo">Hora de entrada<input id="tHora" type="time"></label>
@@ -765,13 +775,14 @@ document.body.dataset.vista = vistaDeHash();
       <button class="teal" id="tEmpezar" type="button" data-goatcounter-click="clic-tierra-empezar">Empezar a vigilar</button>
     </div>
     <div id="tMarcha" hidden>
+      <div class="sBanda" id="tAnadir" hidden style="margin-bottom:12px"><p id="tAnadirTxt" style="margin:0 0 10px"></p><button class="teal" id="tSi" type="button">Añadir a la lista</button><button class="enlace" id="tNo" type="button">No añadir</button></div>
       <div class="kCrono"><span class="cifra" id="tQueda">0:00</span><small id="tQuedaTxt">hasta la hora de salida</small></div>
       <div class="tEstado ok" id="tEstado">En el agua · dentro de su tiempo</div>
       <p class="hora" id="tResumenMarcha"></p>
+      <div class="tLista" id="tLista"></div>
       <div class="tBotones">
-        <button class="naranja" id="tSalio" type="button">✓ Ya ha salido, todo bien</button>
-        <button class="secundario" id="tVisto" type="button">👀 Lo veo / me hace señal</button>
-        <button class="secundario" id="tMas" type="button">+10 min (me ha avisado)</button>
+        <button class="naranja" id="tSalio" type="button">✓ Terminar</button>
+        <button class="secundario" id="tVisto" type="button">👀 Los veo / me hacen señal</button>
         <button class="secundario" id="tSeguir" type="button" hidden>📍 Abrir seguimiento</button>
       </div>
       <div class="kAyuda" id="tAyuda" hidden>
@@ -784,6 +795,13 @@ document.body.dataset.vista = vistaDeHash();
         </ol>
         <p class="nota">No entres al agua a buscarle si no estás preparado: avisa y guía a los equipos.</p>
       </div>
+      <details class="kChequeo" id="tOtroCaja">
+        <summary>Añadir a más nadadores</summary>
+        <p class="hora">Para quien va a otro ritmo o entra a otra hora: abre el enlace de su ficha o pega aquí el mensaje.</p>
+        <textarea id="tOtro" rows="3" style="width:100%;font:inherit" aria-label="Texto de la otra ficha" placeholder="Pega aquí la otra ficha"></textarea>
+        <p class="hora" id="tOtroMal" hidden>⚠ Ahí no encuentro los nombres y la hora de entrada.</p>
+        <button class="secundario" id="tOtroLeer" type="button" style="margin-top:8px;color:var(--teal);border-color:var(--teal)">Leer la ficha</button>
+      </details>
       <ul class="kLog" id="tLog"></ul>
     </div>
     <div id="tFin" hidden>
@@ -1785,7 +1803,7 @@ function ficha() {
     ...sinConfirmar(todos, dia), "", ...(cond ? cond.lineas : ["Sin previsión del mar para esa hora: míralo antes de entrar."]),
     "", "Si a la hora de salida no hay noticias y no " + (nado.length > 1 ? "contestan" : "contesta") + ", llama al 112.",
     "", "Quien vigila desde tierra puede abrir esto en Leutea: " + enlaceTierra({ n: nom(nado), z: lugar, c: colores, h: $("qHora").value, t: T, l: enlace })].join("\n");
-  if (kayak.length && window.vixiaSesion && window.vixiaSesion().tipo === "travesia") texto += "\nPara el kayak, el modo Acompaño ya preparado: " + window.vixiaSesion().enlaceKayak(nom(nado), nom(kayak));
+  if (kayak.length && window.vixiaSesion && window.vixiaSesion().tipo === "travesia") texto += "\nPara el kayak, el modo Acompaño ya preparado: " + window.vixiaSesion().enlaceKayak(nom(nado), nom(kayak), lugar);
   return { texto, dia, todos, nado: nado.map(q => q.nombre), kayak: kayak.map(q => q.nombre), tierra: tierra.map(q => q.nombre), prev: cond?.dato || null };
 }
 // WhatsApp a cada uno: una web no puede enviar sola a varias personas; abre el chat con la ficha escrita y se pulsa enviar
@@ -1798,9 +1816,21 @@ function pintarWasap(f) {
   $("qSinTel").hidden = !sin.length; $("qSinTel").textContent = "Sin teléfono válido en su perfil: " + juntos(sin) + ".";
 }
 
+// quien no tiene perfil sale solo con el nombre: se avisa y se le puede mandar el enlace de alta, sin bloquear la salida
+function pintarFaltan(f) {
+  const l = f.todos.filter(q => !buscar(q.nombre) && !window.leuteaNube?.conocido(q.nombre, f.dia)).map(q => q.nombre), nadan = f.todos.filter(q => l.includes(q.nombre) && f.nado.includes(q.nombre)).length;
+  $("qFaltan").hidden = !l.length; if (!l.length) return;
+  $("qFaltanTxt").textContent = "⚠ De " + juntos(l) + " no hay teléfono" + (nadan ? " ni a quién avisar" : "") + ". La salida vale igual, pero si algo va mal no sabréis a quién llamar.";
+  $("qAlta").textContent = l.length > 1 ? "Mandarles el enlace para darse de alta" : "Mandarle el enlace para darse de alta";
+  $("qAlta").onclick = async () => {
+    const texto = "Te he apuntado a una salida a nadar con Leutea. Date de alta aquí, pon tu teléfono y a quién avisar, y así saldrán en la ficha: " + location.origin + location.pathname + "#perfiles";
+    try { if (navigator.share) await navigator.share({ text: texto }); else { await navigator.clipboard.writeText(texto); $("qEstado").textContent = "Mensaje copiado: pégalo en WhatsApp."; } } catch (e) { if (e.name !== "AbortError") window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener"); }
+  };
+}
+
 function repasar() {                                 // la ficha ya creada sigue los cambios de tiempo, distancia o zona
   $("qSolo").hidden = $("qHayKayak").checked || $("qHayTierra").checked || !$("qNado").value.trim();
-  if (creada && $("qForm").checkValidity()) { const f = ficha(); if ($("qTexto").textContent !== f.texto) { $("qTexto").textContent = f.texto; pintarWasap(f); } }
+  if (creada && $("qForm").checkValidity()) { const f = ficha(); if ($("qTexto").textContent !== f.texto) { $("qTexto").textContent = f.texto; pintarWasap(f); } pintarFaltan(f); }
 }
 
 for (const [id, casilla] of PAPELES) {
@@ -1826,7 +1856,7 @@ $("qForm").onsubmit = e => {
   fichas[f.dia] = { nado: juntos(f.nado), kayak: juntos(f.kayak), tierra: juntos(f.tierra), prev: f.prev };
   guardar("ultima", { nado: f.nado, kayak: f.kayak, tierra: f.tierra });
   guardar("fichas", Object.fromEntries(Object.entries(fichas).sort().slice(-200)));
-  creada = true; $("qTexto").textContent = f.texto; pintarWasap(f); $("qSalida").hidden = false;
+  creada = true; $("qTexto").textContent = f.texto; pintarWasap(f); pintarFaltan(f); $("qSalida").hidden = false;
   $("qEstado").textContent = "Ficha creada. Todavía no se ha enviado a nadie.";
 };
 $("qCompartir").onclick = async () => {
@@ -1849,82 +1879,179 @@ window.vixiaSalida = d => { pintarDias(); pintarSitios(); $("qSitio").value = d.
 </script>
 
 <script>
-// Apoyo en tierra · modo Vigilo (todo en este móvil, clave vixia_tierra)
+// Apoyo en tierra · modo Vigilo (todo en este móvil, clave vixia_tierra). Cada nadador lleva su hora, su máximo, su entrada y su salida.
+// La misma lista la usa el kayakista en «Acompaño» (window.leuteaGroup).
 {
 const $ = id => document.getElementById(id);
-const CLAVE = "vixia_tierra";
-let v = null; try { v = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) {}
-let wake = null, ultimoAviso = 0;
-const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch (e) {} };
+const KEY = "vixia_tierra", MIN = 60e3;
+let v = null, wake = null, lastBeep = 0, incoming = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
 const hhmm = ms => new Date(ms).toTimeString().slice(0, 5);
 const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
-function pita(n) {
+// un nombre por persona; los repetidos no se quitan: pueden ser dos personas
+const split = t => (t || "").split(/[,;]|\s+(?:y|e)\s+/i).map(x => x.trim()).filter(Boolean);
+const join = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " y " + l[l.length - 1];
+function planned(hour, now) { const [h, m] = hour.split(":").map(Number), e = new Date(now); e.setHours(h, m, 0, 0); if (e - now > 12 * 3600e3) e.setDate(e.getDate() - 1); return e.getTime(); }
+const people = (names, d) => split(names).map(n => ({ n, color: d.color || "", plan: d.plan, max: d.max, extra: 0, entra: d.entra || 0, sale: 0, baja: 0 }));
+function load() {
+  let x = null; try { x = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (x && !x.fin && !(x.lista && x.lista.every(p => p.plan))) {       // vigilancia empezada con una versión anterior
+    const old = x.lista || [], plan = planned(x.hora, x.inicio);
+    x.lista = people(x.nado, { color: x.color, plan, max: x.max, entra: plan }).map((p, i) => ({ ...p, extra: x.extra || 0, sale: old[i]?.sale || 0 }));
+  }
+  return x;
+}
+v = load();
+const active = () => v.lista.filter(p => !p.sale && !p.baja);
+const counts = (p, now) => p.entra || now >= p.plan;                   // si nadie marca la entrada, se cuenta desde la hora prevista
+const limit = p => p.max ? (p.entra || p.plan) + (p.max + p.extra) * MIN : Infinity;
+
+function beep(n) {
   try { const ac = new (window.AudioContext || window.webkitAudioContext)();
     for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
       const t0 = ac.currentTime + i * 0.45; g.gain.setValueAtTime(0.4, t0); g.gain.setValueAtTime(0, t0 + 0.3); o.start(t0); o.stop(t0 + 0.32); } } catch (e) {}
   if (navigator.vibrate) navigator.vibrate(n > 1 ? [400, 150, 400, 150, 400] : [250]);
 }
-async function pantalla(si) { try { if (si && "wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } if (!si && wake) { await wake.release(); wake = null; } } catch (e) {} }
-function apunta(txt) { v.log.push({ h: Date.now(), txt }); guarda(); }
-function pintaLog() { $("tLog").replaceChildren(...v.log.slice().reverse().map(x => { const li = document.createElement("li"); li.textContent = hhmm(x.h) + " · " + x.txt; return li; })); }
-function rellena(d) {
+async function keepAwake(on) { try { if (on && "wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } if (!on && wake) { await wake.release(); wake = null; } } catch (e) {} }
+function note(txt) { v.log.push({ h: Date.now(), txt }); save(); }
+const el = (tag, txt, cls) => { const e = document.createElement(tag); e.textContent = txt; if (cls) e.className = cls; return e; };
+
+// ---- una fila por nadador
+function change(p, fn, txt) {
+  if (Date.now() - (p.t || 0) < 1200) return;      // un doble toque no puede marcar la entrada y la salida a la vez
+  p.t = Date.now(); fn(); note(txt); paint();
+}
+function row(p, i) {
+  const now = Date.now(), d = el("div", "", "tFila"), name = el("div", "", "tNom"), acts = el("div", "", "tAcc");
+  const btn = (txt, cls, fn, log, label) => { const b = el("button", txt, cls); b.type = "button"; b.setAttribute("aria-label", label + " " + p.n); b.onclick = () => change(p, fn, log); acts.append(b); };
+  const L = limit(p), late = counts(p, now) && !p.sale && !p.baja ? now >= L + v.margen * MIN ? " rojo" : now >= L ? " ambar" : "" : "";
+  d.className += p.sale ? " fuera" : p.baja ? " baja" : p.entra ? " agua" + late : late; d.dataset.i = i;
+  const until = L < Infinity ? " · salida como tarde " + hhmm(L) : "";
+  name.append(el("b", (p.sale ? "✓ " : p.entra ? "🏊 " : "") + p.n), el("small", p.baja ? "no nada" : p.sale ? "fuera a las " + hhmm(p.sale) : p.entra ? "en el agua desde las " + hhmm(p.entra) + until : now >= p.plan ? "entrada sin marcar: cuento desde las " + hhmm(p.plan) + until : "en tierra · entrada prevista " + hhmm(p.plan)));
+  if (p.baja) btn("Sí nada", "enlace", () => { p.baja = 0; }, p.n + " al final sí nada", "Sí nada:");
+  else if (p.sale) btn("Corregir", "enlace", () => { p.sale = 0; }, "Corrijo: " + p.n + " sigue en el agua", "Corregir la salida de");
+  else if (p.entra) {
+    btn("Ha salido", "teal", () => { p.sale = Date.now(); }, p.n + " ha salido del agua", "Ha salido del agua:");
+    if (p.max) btn("+10 min", "enlace", () => { p.extra += 10; p.am = p.ro = 0; }, p.n + " alarga 10 min (avisado)", "Diez minutos más para");
+    btn("Corregir", "enlace", () => { p.entra = 0; p.plan = Math.max(p.plan, 0); }, "Corrijo: la entrada de " + p.n, "Corregir la entrada de");
+  } else { btn("Entra", "naranja", () => { p.entra = Date.now(); p.am = p.ro = 0; }, p.n + " entra al agua", "Entra al agua:"); if (now >= p.plan) btn("Ya ha salido", "enlace", () => { p.sale = Date.now(); }, p.n + " ha salido del agua (entrada sin marcar)", "Ya ha salido del agua:"); btn("No nada", "enlace", () => { p.baja = 1; }, p.n + " no nada hoy", "No nada:"); }
+  d.append(name, acts); return d;
+}
+function paintList() {
+  const rows = () => v.lista.map(row), wait = active().filter(p => !p.entra), focus = document.activeElement?.closest?.(".tFila")?.dataset.i;
+  for (const id of ["tLista", "kLista"]) {
+    const box = $(id), all = el("button", "▶ Entran todos ahora", "naranja"); all.type = "button";
+    all.onclick = () => { const now = Date.now(); wait.forEach(p => { p.entra = p.t = now; p.am = p.ro = 0; }); note("Entran al agua: " + join(wait.map(p => p.n))); paint(); };
+    const had = box.contains(document.activeElement); box.replaceChildren(...(wait.length > 1 ? [all] : []), ...rows());
+    if (had && focus !== undefined) box.querySelector('[data-i="' + focus + '"] button')?.focus();
+  }
+  const left = active().length, n = v.lista.filter(p => !p.baja).length;
+  $("tSalio").disabled = left > 0;
+  $("tSalio").textContent = left ? (left > 1 ? "Faltan " : "Falta ") + left + " de " + n : n > 1 ? "✓ Están todos: terminar" : "✓ Terminar";
+}
+function paint() {
+  const on = !!v && !v.fin;
+  $("tParado").hidden = !!v; $("tMarcha").hidden = !on; $("tFin").hidden = !v || !v.fin; $("kGrupo").hidden = !on;
+  if (!on) { if (v) $("tResumen").textContent = summary(); keepAwake(false); return; }
+  paintLog(); paintList();
+  $("tSeguir").hidden = !v.enlace; $("tSeguir").onclick = () => window.open(v.enlace, "_blank", "noopener");
+  const colors = [...new Set(v.lista.map(p => p.color).filter(Boolean))].join("; ");
+  $("tResumenMarcha").textContent = [v.zona, colors].filter(Boolean).join(" · "); $("tResumenMarcha").hidden = !(v.zona || colors);
+  tic();
+}
+function paintLog() { $("tLog").replaceChildren(...v.log.slice().reverse().map(x => el("li", hhmm(x.h) + " · " + x.txt))); }
+
+// ---- reloj y avisos
+function tic() {
+  if (!v || v.fin) return;
+  const now = Date.now(), left = active(), inWater = left.filter(p => counts(p, now)), ids = l => join(l.map(p => p.n)), many = l => l.length > 1;
+  const over = inWater.filter(p => now >= limit(p)), red = over.filter(p => now >= limit(p) + v.margen * MIN);
+  const show = (big, small, cls, txt, short) => { $("tQueda").textContent = big; $("tQuedaTxt").textContent = small; $("tEstado").className = "tEstado " + cls; $("tEstado").textContent = txt; $("tMarcha").dataset.corto = short; $("tAyuda").hidden = cls !== "rojo"; };
+  const fresh = (l, flag) => l.filter(p => !p[flag]);
+  const next = inWater.length ? inWater.reduce((a, b) => limit(b) < limit(a) ? b : a) : null, L = next ? limit(next) : 0;
+  const whose = next && v.lista.length > 1 && new Set(inWater.map(limit)).size > 1 ? " de " + next.n : "";
+  if (!left.length) show("✓", v.lista.length > 1 ? "están todos fuera del agua" : "fuera del agua", "ok", "Pulsa «terminar» para cerrar.", "Todos fuera: falta terminar");
+  else if (red.length) show("+" + mmss((now - L) / 1000), "pasada la hora de salida" + whose, "rojo", "Sin noticias de " + ids(red) + " · actúa ahora", "⚠ Sin noticias de " + ids(red));
+  else if (over.length) show("+" + mmss((now - L) / 1000), "pasada la hora de salida" + whose, "ambar", (many(over) ? "Deberían estar saliendo: " : "Debería estar saliendo: ") + ids(over) + (many(over) ? " · búscalos con la vista" : " · búscale con la vista"), (many(over) ? "Deberían" : "Debería") + " estar saliendo");
+  else if (next) {
+    const guess = inWater.filter(p => !p.entra), txt = guess.length ? "¿" + (many(guess) ? "Han" : "Ha") + " entrado " + ids(guess) + "? Márcalo para contar bien el tiempo." : "En el agua: " + ids(inWater);
+    if (L < Infinity) show(mmss((L - now) / 1000), "hasta la hora de salida" + whose + " (" + hhmm(L) + ")", guess.length ? "ambar" : "ok", txt, "Vigilando · quedan " + mmss((L - now) / 1000));
+    else show(String(inWater.length), "en el agua, sin hora límite", "ok", txt, "");
+  } else { const p = Math.min(...left.map(x => x.plan)); show(mmss((p - now) / 1000), "hasta la entrada prevista (" + hhmm(p) + ")", "ok", "En tierra: " + ids(left) + ". Marca a cada uno cuando entre.", "Entrada prevista a las " + hhmm(p)); }
+  const a = fresh(over, "am"), r = fresh(red, "ro");
+  if (a.length) { a.forEach(p => p.am = 1); note("Pasada la hora de salida de " + ids(a)); beep(1); }
+  if (r.length) { r.forEach(p => p.ro = 1); v.avisoRojo = 1; note("Sin noticias de " + ids(r) + " " + v.margen + " min después de su hora"); lastBeep = 0; }
+  if (red.length && now - lastBeep > MIN) { lastBeep = now; beep(3); }
+  const key = inWater.filter(p => !p.entra).length + "/" + over.length + "/" + red.length;       // las filas cambian de color o de texto solo cuando algo cambia
+  if (a.length || r.length || key !== tic.key) { tic.key = key; paintLog(); paintList(); }
+}
+const lines = l => l.map(p => p.baja ? "— " + p.n + ": no ha nadado" : (p.sale ? "✓ " : "· ") + p.n + ": " + hhmm(p.entra || p.plan) + (p.entra ? "" : " (hora prevista)") + (p.sale ? " → " + hhmm(p.sale) + " (" + Math.max(0, Math.round((p.sale - (p.entra || p.plan)) / MIN)) + " min)" : " → sin marcar la salida") + (p.extra ? ", alargó " + p.extra + " min" : ""));
+function summary() {
+  const ok = v.lista && v.lista.every(p => p.plan);
+  return ["Leutea · Apoyo en tierra", ...(v.zona ? ["Zona: " + v.zona] : []), ...(ok ? lines(v.lista) : ["Nadó: " + v.nado]), v.avisoRojo ? "Hubo aviso por falta de noticias." : "Todo bien.", "", ...v.log.map(x => hhmm(x.h) + " · " + x.txt)].join("\n");
+}
+
+// ---- datos antes de empezar
+function readForm() { return { n: $("tNado").value.trim(), z: $("tZona").value.trim(), c: $("tColor").value.trim(), h: $("tHora").value, t: $("tMax").value, l: $("tEnlace").value.trim() }; }
+const count = () => { const l = split($("tNado").value); $("tCuantos").hidden = l.length < 2; $("tCuantos").textContent = "Vigilarás a " + l.length + ": " + join(l) + "."; };
+function fill(d) {
   if (d.n) $("tNado").value = d.n; if (d.z) $("tZona").value = d.z; if (d.c) $("tColor").value = d.c;
   if (/^\d{1,2}:\d{2}$/.test(d.h || "")) $("tHora").value = d.h.padStart(5, "0"); if (+d.t) $("tMax").value = +d.t;
   if (/^https?:/i.test(d.l || "")) $("tEnlace").value = d.l;
+  count();
 }
-function leeFicha(txt) {                     // texto de «Leutea · Salida a nadar»
+function parseSheet(txt) {                     // texto de «Leutea · Salida a nadar»
   const d = {}, m = (re) => (txt.match(re) || [])[1];
   d.z = m(/Zona:\s*(.+)/); const nadan = m(/Nadan:\s*(.+)/); if (nadan) { const l = nadan.split(/,\s*(?![^(]*\))/).map(x => x.match(/^([^(]+?)\s*(?:\((.*)\))?$/)).filter(Boolean); d.n = l.map(x => x[1]).join(", "); d.c = l.filter(x => x[2]).map(x => [x[1], x[2].split(" · ").find(y => !/^\+?\d[\d\s]+$/.test(y))]).filter(x => x[1]).map(x => x.join(": ")).join("; "); }
   const nada = m(/Nada:\s*(.+)/); if (nada) { const p = nada.split(" · "); d.n = p[0]; if (p[1] && !/^\+?\d[\d\s]+$/.test(p[1])) d.c = p[1]; }
   d.h = m(/Entrada:\s*(\d{1,2}:\d{2})/); d.t = m(/máximo\s*(\d+)\s*min/); d.l = m(/Seguimiento en directo:\s*(\S+)/);
   if (d.z === "sin indicar") delete d.z; return d;
 }
-function limite() { const [h, m] = v.hora.split(":").map(Number), e = new Date(v.inicio); e.setHours(h, m, 0, 0); if (e - v.inicio > 12 * 3600e3) e.setDate(e.getDate() - 1); return e.getTime() + (v.max + v.extra) * 60e3; }
-function pinta() {
-  $("tParado").hidden = !!v; $("tMarcha").hidden = !v || !!v.fin; $("tFin").hidden = !v || !v.fin;
-  if (!v) return;
-  if (v.fin) { $("tResumen").textContent = resumen(); pantalla(false); return; }
-  pintaLog();
-  $("tSeguir").hidden = !v.enlace; $("tSeguir").onclick = () => window.open(v.enlace, "_blank", "noopener");
-  $("tResumenMarcha").textContent = v.nado + (v.color ? " · " + v.color : "") + (v.zona ? " · " + v.zona : "") + " · entró a las " + v.hora + " · salida como tarde " + hhmm(limite());
-  tic();
+const toPeople = d => people(d.n, { color: d.c, plan: planned(d.h, Date.now()), max: Math.max(5, +d.t || 30) });
+const link = l => /^https?:/i.test(l || "") ? l : "";
+function begin(lista, d, origin) {
+  v = { nado: join(lista.map(p => p.n)), zona: d.z || "", margen: +$("tMargen").value || 15, enlace: link(d.l), inicio: Date.now(), log: [], lista, origen: origin };
+  lastBeep = 0; tic.key = ""; note(origin === "kayak" ? "Empieza la travesía" : "Empiezo a vigilar"); keepAwake(true); paint();
 }
-function tic() {
-  if (!v || v.fin) return;
-  const ahora = Date.now(), L = limite(), resta = (L - ahora) / 1000, alarma = L + v.margen * 60e3;
-  const est = $("tEstado");
-  if (resta > 0) { $("tQueda").textContent = mmss(resta); $("tQuedaTxt").textContent = "hasta la hora de salida (" + hhmm(L) + ")"; est.className = "tEstado ok"; est.textContent = "En el agua · dentro de su tiempo"; $("tAyuda").hidden = true; }
-  else if (ahora < alarma) { $("tQueda").textContent = "+" + mmss(-resta); $("tQuedaTxt").textContent = "pasada la hora de salida"; est.className = "tEstado ambar"; est.textContent = "Debería estar saliendo · búscale con la vista"; $("tAyuda").hidden = true;
-    if (!v.avisoAmbar) { v.avisoAmbar = 1; apunta("Pasada la hora de salida"); guarda(); pita(1); pintaLog(); } }
-  else { $("tQueda").textContent = "+" + mmss(-resta); $("tQuedaTxt").textContent = "pasada la hora de salida"; est.className = "tEstado rojo"; est.textContent = "Sin noticias · actúa ahora"; $("tAyuda").hidden = false;
-    if (!v.avisoRojo) { v.avisoRojo = 1; apunta("Sin noticias " + v.margen + " min después de la hora de salida"); guarda(); pintaLog(); }
-    if (ahora - ultimoAviso > 60e3) { ultimoAviso = ahora; pita(3); } }
+// otra ficha con una vigilancia en marcha: se añaden sus nadadores, cada uno con su hora y su máximo
+function offer(d) {
+  if (!d.n || !/^\d{1,2}:\d{2}$/.test(d.h || "")) return false;
+  const l = toPeople(d).filter(p => !v.lista.some(q => q.n.toLowerCase() === p.n.toLowerCase() && q.plan === p.plan)); if (!l.length) return true;
+  incoming = { l, d }; $("tAnadir").hidden = false;
+  $("tAnadirTxt").textContent = "Ya tienes una vigilancia en marcha. ¿Añades a " + join(l.map(p => p.n)) + "? Entrada a las " + d.h + ", máximo " + l[0].max + " min.";
+  return true;
 }
-function resumen() {
-  const min = Math.round((v.fin - (limite() - (v.max + v.extra) * 60e3)) / 60e3);
-  return ["Leutea · Apoyo en tierra", (v.zona ? "Zona: " + v.zona + "\n" : "") + "Nadó: " + v.nado, "Entrada: " + v.hora + " · salida: " + hhmm(v.fin) + " (" + min + " min)",
-    ...(v.extra ? ["Alargó " + v.extra + " min avisando"] : []), v.avisoRojo ? "Hubo aviso por falta de noticias." : "Todo bien.", "", ...v.log.map(x => hhmm(x.h) + " · " + x.txt)].join("\n");
-}
-$("tLeer").onclick = () => { const d = leeFicha($("tPegar").value); rellena(d); $("tDesdeFicha").hidden = !Object.keys(d).some(k => d[k]); };
+$("tSi").onclick = () => { if (!incoming) return; const { l, d } = incoming; v.lista.push(...l); if (d.z && v.zona && !v.zona.includes(d.z)) v.zona += " y " + d.z; else v.zona ||= d.z || ""; v.enlace ||= link(d.l); note("Añado a " + join(l.map(p => p.n))); incoming = null; $("tAnadir").hidden = true; paint(); };
+$("tNo").onclick = () => { incoming = null; $("tAnadir").hidden = true; };
+$("tOtroLeer").onclick = () => { const ok = offer(parseSheet($("tOtro").value)); $("tOtroMal").hidden = ok; if (ok) { $("tOtro").value = ""; $("tOtroCaja").open = false; } };
+$("tNado").addEventListener("input", count);
+$("tLeer").onclick = () => { const d = parseSheet($("tPegar").value); fill(d); $("tDesdeFicha").hidden = !Object.keys(d).some(k => d[k]); };
 $("tEmpezar").onclick = () => {
-  if (!$("tNado").value.trim() || !$("tHora").value) { alert("Pon al menos quién nada y la hora de entrada."); return; }
+  const d = readForm(); if (!split(d.n).length || !d.h) { alert("Pon al menos quién nada y la hora de entrada."); return; }
   try { new (window.AudioContext || window.webkitAudioContext)().resume(); } catch (e) {}
-  v = { nado: $("tNado").value.trim(), zona: $("tZona").value.trim(), color: $("tColor").value.trim(), hora: $("tHora").value, max: Math.max(5, +$("tMax").value || 30),
-        margen: +$("tMargen").value || 15, enlace: /^https?:/i.test($("tEnlace").value.trim()) ? $("tEnlace").value.trim() : "", inicio: Date.now(), extra: 0, log: [] };
-  apunta("Empiezo a vigilar"); pantalla(true); pinta();
+  begin(toPeople(d), d, "tierra");
 };
-$("tSalio").onclick = () => { apunta("Ha salido del agua"); v.fin = Date.now(); guarda(); pinta(); };
-$("tVisto").onclick = () => { apunta("Le veo / me hace señal"); pintaLog(); if (navigator.vibrate) navigator.vibrate(60); };
-$("tMas").onclick = () => { v.extra += 10; v.avisoAmbar = 0; v.avisoRojo = 0; apunta("Alarga 10 min (avisado)"); pinta(); };
-$("tOtra").onclick = () => { v = null; try { localStorage.removeItem(CLAVE); } catch (e) {} pinta(); };
-$("tCompartir").onclick = async () => { const texto = resumen(); try { if (navigator.share) await navigator.share({ text: texto }); else { await navigator.clipboard.writeText(texto); alert("Resumen copiado: pégalo en un mensaje."); } } catch (e) {} };
-document.addEventListener("visibilitychange", () => { if (!document.hidden && v && !v.fin) { pantalla(true); tic(); } });
+$("tSalio").onclick = () => { if (active().length) return; note("Fin de la vigilancia"); v.fin = Date.now(); save(); paint(); };
+$("tVisto").onclick = () => { note("Los veo / me hacen señal"); paintLog(); if (navigator.vibrate) navigator.vibrate(60); };
+$("tOtra").onclick = () => { v = null; try { localStorage.removeItem(KEY); } catch (e) {} paint(); };
+$("tCompartir").onclick = async () => { const texto = summary(); try { if (navigator.share) await navigator.share({ text: texto }); else { await navigator.clipboard.writeText(texto); alert("Resumen copiado: pégalo en un mensaje."); } } catch (e) {} };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && v && !v.fin) { keepAwake(true); tic(); } });
+addEventListener("storage", e => { if (e.key === KEY || e.key === null) { v = load(); tic.key = ""; paint(); } });       // la misma vigilancia abierta en otra pestaña
 setInterval(tic, 1000);
+
+// puente con «Acompaño»: el kayakista marca en la misma lista
+window.leuteaGroup = {
+  start(names, max, zona) { const now = Date.now(); if (v && !v.fin) { const l = people(names, { plan: now, max, entra: 0 }).filter(p => !v.lista.some(q => q.n.toLowerCase() === p.n.toLowerCase())); if (l.length) { v.lista.push(...l); note("Añado a " + join(l.map(p => p.n))); } paint(); } else if (split(names).length) begin(people(names, { plan: now, max, entra: now }), { z: zona }, "kayak"); },
+  missing: () => v && !v.fin ? active().map(p => p.n) : [],
+  lines: () => v && v.lista ? lines(v.lista) : [],
+  finish() { if (v && !v.fin && v.origen === "kayak" && !active().length) { v = null; try { localStorage.removeItem(KEY); } catch (e) {} paint(); } }
+};
 $("tHora").value = new Date().toTimeString().slice(0, 5);
-if (location.hash.startsWith("#tierra?") && !(v && !v.fin)) {    // abierto desde el enlace de la ficha
-  rellena(Object.fromEntries(new URLSearchParams(location.hash.slice(8)))); $("tDesdeFicha").hidden = false; v = null;
+if (location.hash.startsWith("#tierra?")) {    // abierto desde el enlace de la ficha
+  const d = Object.fromEntries(new URLSearchParams(location.hash.slice(8)));
+  if (v && !v.fin) offer(d); else { fill(d); $("tDesdeFicha").hidden = false; v = null; }
 }
-pinta();
+paint();
 }
 </script>
 <script>
@@ -2284,7 +2411,7 @@ const aLista = x => Array.isArray(x) ? x : x ? (x === "Líquido y sólido" ? ["L
 const MINUTOS = [10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90];
 const PREPARA_MIN = 2;          // aviso «prepara» unos minutos antes
 const ESTADOS = [["Bien", 0], ["Frío", 1], ["Cansado", 1], ["Calambre", 1], ["Se para", 2], ["Desorientado", 2]];
-let t = null, avisos = {}, cerrojo = null, tipoElegido = null;
+let t = null, avisos = {}, cerrojo = null, tipoElegido = null, maxLink = 0, zonaLink = "";
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(t)); } catch (e) {} };
 const mm = ms => { const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return m >= 60 ? Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min" : m + ":" + String(s).padStart(2, "0"); };
 const hora = x => new Date(x).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
@@ -2311,8 +2438,9 @@ if (location.hash.startsWith("#kayak?")) {
   let enMarcha = null; try { enMarcha = JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) {}
   if (!(enMarcha && !enMarcha.fin)) {
     const q = new URLSearchParams(location.hash.slice(7));
-    if (q.get("n")) $("kNadador").value = q.get("n").slice(0, 30);
+    if (q.get("n")) $("kNadador").value = q.get("n").slice(0, 300);
     if (q.get("k")) $("kKayakista").value = q.get("k").slice(0, 30);
+    maxLink = Math.min(960, +q.get("t") || 0); zonaLink = (q.get("z") || "").slice(0, 80);
     if (q.has("p")) plan = q.get("p").split(",").filter(Boolean).slice(0, 24).map(x => { const [m, ts] = x.split("."); return { min: MINUTOS.includes(+m) ? +m : 30, tipos: (ts || "").split("-").filter(Boolean).map(Number).filter(i => TIPOS[i]).map(i => TIPOS[i]) }; });
   }
 }
@@ -2409,6 +2537,7 @@ function pintarLog() {
 function resumen() {
   const dur = t.fin - t.inicio, lineas = ["🛶 Travesía acompañada en kayak (Leutea)"];
   if (t.nadador || t.kayakista) lineas.push([t.nadador && "Nada: " + t.nadador, t.kayakista && "Kayak: " + t.kayakista].filter(Boolean).join(" · "));
+  if (t.grupo && t.grupo.length > 1) lineas.push(...t.grupo);
   lineas.push("Entrada " + hora(t.inicio) + " · salida " + hora(t.fin) + " · " + mm(dur));
   if (t.avit.length) {
     lineas.push("Avituallamientos: " + t.avit.length + (t.plan.length ? " de " + t.plan.length + " previstos" : ""));
@@ -2425,6 +2554,7 @@ $("kEstados").replaceChildren(...ESTADOS.map(([txt, nivel]) => {
 $("kEmpezar").onclick = () => {
   t = { inicio: Date.now(), plan: plan.map(a => ({ min: a.min, tipos: [...a.tipos] })), nadador: $("kNadador").value.trim(), kayakista: $("kKayakista").value.trim(), avit: [], notas: [], ayuda: false, fin: null };
   avisos = {}; guardar(); pantallaEncendida(true); pintar();
+  window.leuteaGroup?.start(t.nadador, maxLink, zonaLink);       // sin tiempo en el enlace, la lista no lleva hora límite
   try { new (window.AudioContext || window.webkitAudioContext)().resume(); } catch (e) {}   // desbloquea el sonido con este toque
 };
 // ficha de observación en cada avituallamiento (escalas sencillas; el temblor, adaptado de BSAS 0–3)
@@ -2465,7 +2595,7 @@ $("kObsListo").onclick = () => { $("kObs").hidden = true; obsK = -1; };
 $("kApuntar").onclick = () => { const v = $("kTexto").value.trim(); if (!v || !t) return; t.notas.push({ txt: v, nivel: 0, h: Date.now() }); $("kTexto").value = ""; guardar(); pintar(); };
 $("kTexto").addEventListener("keydown", e => { if (e.key === "Enter") $("kApuntar").onclick(); });
 $("kAvit").onclick = () => { t.avit.push({ h: Date.now(), tipos: [...(tipoElegido || [])], obs: {} }); guardar(); pintar(); abrirObs(t.avit.length - 1); if (navigator.vibrate) navigator.vibrate(60); };
-$("kTerminar").onclick = () => { if (!confirm("¿Terminar la travesía?")) return; t.fin = Date.now(); guardar(); pantallaEncendida(false); pintar(); };
+$("kTerminar").onclick = () => { const faltan = window.leuteaGroup?.missing() || []; if (!confirm(faltan.length ? "⚠ Sin marcar la salida: " + faltan.join(", ") + ". ¿Terminar igualmente la travesía?" : "¿Terminar la travesía?")) return; t.grupo = window.leuteaGroup?.lines() || []; window.leuteaGroup?.finish(); t.fin = Date.now(); guardar(); pantallaEncendida(false); pintar(); };
 $("kCompartir").onclick = async () => {
   const texto = resumen();
   try { if (navigator.share) { await navigator.share({ text: texto }); return; } } catch (e) { return; }
@@ -2551,7 +2681,7 @@ window.vixiaSesion = () => ({
     ...(s.tipo === "travesia" ? ["Travesía con kayak · avituallamientos: " + planTexto()] : []),
     ...(vuelta().txt ? ["Aviso de vuelta: " + (s.vuelta === "T" ? "a mitad de sesión (" + tiempo(Math.round(+$("rT").value / 2)) + ")" : "a mitad de distancia (" + Math.round(+$("rD").value / 2) + " m)")] : [])
   ],
-  enlaceKayak: (n, k) => location.origin + location.pathname + "#kayak?" + new URLSearchParams({ n, k, p: window.vixiaPlanCodigo ? window.vixiaPlanCodigo() : "" }).toString()
+  enlaceKayak: (n, k, z) => location.origin + location.pathname + "#kayak?" + new URLSearchParams({ n, k, t: $("rT").value, z: z || "", p: window.vixiaPlanCodigo ? window.vixiaPlanCodigo() : "" }).toString()
 });
 pintar();
 }
@@ -2583,7 +2713,7 @@ function estado() {
   const on = $("punto").classList.contains("on"); pon("e_dispositivo", on ? $("txtEstado").textContent : "Conéctalo y mira cómo es"); $("faltaConectar").hidden = on;
   // lo que está en marcha se avisa en todas las pantallas
   const m = [];
-  if (visto("tMarcha")) { const c = $("tEstado").classList, k = c.contains("rojo") ? "rojo" : c.contains("ambar") ? "ambar" : ""; m.push({ v: "tierra", k, t: k === "rojo" ? "⚠ Sin noticias: actúa ahora" : k ? "Debería estar saliendo" : "Vigilando · quedan " + $("tQueda").textContent }); }
+  if (visto("tMarcha") && $("tMarcha").dataset.corto) { const c = $("tEstado").classList, k = c.contains("rojo") ? "rojo" : c.contains("ambar") ? "ambar" : ""; m.push({ v: "tierra", k, t: $("tMarcha").dataset.corto }); }
   if (visto("kMarcha")) { const c = $("kAvitCaja").classList, k = c.contains("toca") ? "rojo" : c.contains("prepara") ? "ambar" : ""; m.push({ v: "kayak", k, t: k === "rojo" ? "Toca avituallamiento" : k ? "Prepara avituallamiento" : "Travesía · " + $("kTiempo").textContent }); }
   const peso = { rojo: 0, ambar: 1, "": 2 }, fuera = m.filter(x => x.v !== actual).sort((a, b) => peso[a.k] - peso[b.k])[0];
   for (const id of ["marchaInicio", "marchaBarra"]) { const e = $(id); e.hidden = !fuera; if (fuera) { e.href = "#" + fuera.v; e.className = "marcha " + fuera.k; pon(id, fuera.t + " ›"); } }
