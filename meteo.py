@@ -18,6 +18,8 @@ ZONAS = {
     "Boiro": 10085,
     "Ría de Muros e Noia": 10510,
     "A Illa de Arousa": 10085,
+    "A Etea (Vigo)": 14001,
+    "A Etea (Vigo)": 14001,
 }
 
 ids = ",".join(str(i) for i in sorted(set(ZONAS.values())))

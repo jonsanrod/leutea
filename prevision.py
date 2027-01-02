@@ -32,6 +32,8 @@ ZONAS = {
     "Boiro": (-8.9206, 42.5956),
     "Ría de Muros e Noia": (-8.9686, 42.7874),
     "A Illa de Arousa": (-8.8932, 42.5435),
+    "A Etea (Vigo)": (-8.6947, 42.2622),
+    "A Etea (Vigo)": (-8.6947, 42.2622),
 }
 VARIABLES = "sky_state,wind,precipitation_amount,significative_wave_height,mean_wave_direction"
 NOMBRES = {"sky_state": "cielo", "precipitation_amount": "lluvia",

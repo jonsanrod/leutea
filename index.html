@@ -1969,6 +1969,7 @@ const RUTAS1 = {
   "A Illa de Arousa": [{"titulo": "🧭 A Illa de Arousa ⇄ Illa de Areoso", "por": "Aportada por Jon. Revisada por Leutea.", "gpx": "illa_areoso.gpx", "partes": [["Entrada", "A Illa de Arousa."], ["Recorrido (~3,5 km)", "Travesía desde A Illa de Arousa hasta la Illa de Areoso y vuelta."], ["Agua", "En octubre, unos 15 °C (medida con reloj, un día concreto)."]]}],
   "Ribeira": [{"titulo": "🧭 Travesía a nado polo cáncer de Ribeira", "por": "Aportada por Jon. Revisada por Leutea.", "gpx": "ribeira_cancer.gpx", "partes": [["Entrada", "Salida de la travesía (por confirmar)."], ["Recorrido (~3,2 km)", "Recorrido de la travesía solidaria contra el cáncer, de punto a punto."], ["Agua", "En junio, unos 19 °C (medida con reloj, un día concreto)."]]}],
 };
+Object.assign(RUTAS1, {"A Etea (Vigo)": [{"titulo": "🧭 Rampa da Etea ⇄ Punta Lagoa · Vigo", "por": "Aportada por Aitor (Nadadores do Fisgón), 25 años nadando aquí, y completada por Jon. Revisada por Leutea.", "partes": [["Entrada", "Rampa de A Etea, en Teis (Vigo). Está protegida entre dos espigones. Se aparca a unos 50 m del agua, en la cuesta de bajada a la entrada de A Etea. Hay duchas y hay cobertura de móvil."], ["Recorrido (~3200 m)", "De la rampa de A Etea hasta Punta Lagoa y vuelta, cerca de la orilla."], ["Peligros", "Tráfico de barcos, motos de agua o kayaks, sobre todo en la zona de la rampa. En verano, zona de baño balizada."], ["Viento y marea", "Resguardada con E, SE, S y SO. No se nada con N, NE ni NO. Con 15 km/h de viento o más, no salgas de entre los espigones: hay mucha corriente. La marea da igual."], ["Si hay que salir", "Solo se puede salir por la rampa: no hay otra salida. Guarda fuerzas para volver y date la vuelta pronto si cambia el viento. Una ambulancia puede llegar hasta la orilla por carretera."], ["Consejo", "Ir cerca de la orilla."], ["Agua", "Verano 18–19 °C; invierno 13–14 °C (medida con reloj)."]]}]});
 const RUTAS = {};
 [RUTAS0, RUTAS1].forEach(o => Object.entries(o).forEach(([z, v]) => { RUTAS[z] = (RUTAS[z] || []).concat(v); }));
 
@@ -2000,9 +2001,11 @@ const PUNTOS = { "O Vao (Vigo)": [42.199, -8.800], "Moaña": [42.270, -8.735], "
   "Ancoradouro (Bueu)": [42.336, -8.827], "Ría de Aldán": [42.290, -8.823], "Ribeira": [42.550, -8.980],
   "Praia América": [42.130, -8.825], "O Grove": [42.500, -8.860], "Illas Cíes": [42.225, -8.895],
   "Corrubedo": [42.567, -9.066], "Panxón": [42.139, -8.8235],
-  "Vilagarcía de Arousa": [42.5873, -8.7952], "Boiro": [42.5956, -8.9206], "Ría de Muros e Noia": [42.7874, -8.9686], "A Illa de Arousa": [42.5435, -8.8932] };
+  "Vilagarcía de Arousa": [42.5873, -8.7952], "Boiro": [42.5956, -8.9206], "Ría de Muros e Noia": [42.7874, -8.9686], "A Illa de Arousa": [42.5435, -8.8932], "A Etea (Vigo)": [42.2622, -8.6947] };
 // direcciones con las que NO se nada, según las fichas de zona de los colaboradores
-const VIENTO_MALO = { "Moaña": ["S", "SO"], "Corrubedo": ["N", "NE", "O", "NO"] };
+const VIENTO_MALO = { "Moaña": ["S", "SO"], "Corrubedo": ["N", "NE", "O", "NO"], "A Etea (Vigo)": ["N", "NE", "NO"] };
+// viento (km/h) desde el que no se nada, según quien conoce la zona
+const VIENTO_TOPE = { "A Etea (Vigo)": 15 };
 const FRANJAS = { m: [8, 14, "por la mañana"], t: [14, 20, "por la tarde"] };
 const TORMENTA = ["STORMS", "STORM_THEN_CLOUDY", "RAIN_HAIL"], NIEBLA = ["FOG", "FOG_BANK", "MIST"];
 const LLUVIA = ["RAIN", "SHOWERS", "OVERCAST_AND_SHOWERS", "DRIZZLE", "WEAK_RAIN", "WEAK_SHOWERS"];
@@ -2069,6 +2072,8 @@ function lectura(z) {
   const malos = (VIENTO_MALO[z.zona] || []), dirMala = vs.some(x => x.d != null && x.v >= 12 && malos.includes(rumbo(x.d)));
   if (vmax != null && vmax >= 20 || omax != null && omax >= 0.8 || hayNiebla || hayLluvia || dirMala) { nivel = "ambar"; txt = "Precaución " + nombreFranja + ": " + [vmax >= 20 && "viento", dirMala && vmax < 20 && "viento de " + malos.join("/") + ", que en esta zona entra de frente", omax >= 0.8 && "mar", hayNiebla && "niebla (no te verán los barcos)", hayLluvia && "lluvia"].filter(Boolean).join(", ") + ". Nada acompañado y cerca de la orilla."; }
   if (hayTormenta || vmax != null && vmax >= 29 || omax != null && omax >= 1.5) { nivel = "rojo"; txt = "No recomendable " + nombreFranja + ": " + [hayTormenta && "tormenta", vmax >= 29 && "viento fuerte", omax >= 1.5 && "mar alta"].filter(Boolean).join(", ") + "."; }
+  const topeZ = VIENTO_TOPE[z.zona];
+  if (topeZ && vmax != null && vmax >= topeZ && nivel !== "rojo") { nivel = "rojo"; txt = "No recomendable " + nombreFranja + ": viento de " + Math.round(vmax) + " km/h. Aquí no se nada a partir de " + topeZ + " km/h."; }
   return { l1, l2: partes.join(" · ") + ".", nivel, txt };
 }
 
@@ -2132,6 +2137,7 @@ const SITIOS = [
   ["Praia do Con", "Moaña", 42.2735, -8.73969, [0.3, 1.9, 3.8, 3.5, 4.5, 4.8, 0.1, 0.1]],
   ["Praia da Borna", "Moaña", 42.2812, -8.6983, [0.1, 0.1, 0.5, 2.1, 2.5, 4.7, 0.4, 0.2]],
   ["Praia do Vao", "O Vao (Vigo)", 42.1975, -8.7925, [6.4, 2.8, 0.1, 0.0, 0.0, 2.7, 6.5, 3.3]],
+  ["Rampa da Etea", "A Etea (Vigo)", 42.2577, -8.6947, [2.4, 2.7, 0.4, 0.2, 0.1, 0.1, 0.4, 3.0]],
   ["Praia de Nerga", "Nerga (Cangas)", 42.2565, -8.835, [0.2, 0.1, 0.1, 2.2, 6.3, 12.1, 0.9, 0.3]],
   ["Praia de Ancoradouro", "Ancoradouro (Bueu)", 42.3339, -8.827, [0.2, 0.1, 0.1, 0.2, 2.6, 18.2, 29.9, 2.8]],
   ["Porto de Aldán", "Ría de Aldán", 42.2835, -8.822, [5.0, 0.1, 0.1, 0.3, 0.6, 0.6, 0.7, 11.4]],
@@ -2144,7 +2150,7 @@ const SITIOS = [
   ["Praia da Robeira", "Corrubedo", 42.575, -9.07, [5, 5, 0.5, 0.5, 0.5, 0.5, 5, 5]]
 ].map(([n, zona, lat, lon, km]) => ({ n, zona, lat, lon, km }));
 // lo que dicen quienes nadan allí manda sobre la medida
-const DE_LA_ZONA = { "Praia da Xunqueira": { malos: ["S", "SO"], tope: 20, quien: "la ficha de zona de Jon" }, "Praia de Meira (escaleras)": { malos: ["S", "SO"], tope: 20, quien: "la ficha de zona de Jon" }, "Praia da Robeira": { malos: VIENTO_MALO["Corrubedo"], tope: 29, quien: "la ficha de zona de Vanesa" } };
+const DE_LA_ZONA = { "Praia da Xunqueira": { malos: ["S", "SO"], tope: 20, quien: "la ficha de zona de Jon" }, "Praia de Meira (escaleras)": { malos: ["S", "SO"], tope: 20, quien: "la ficha de zona de Jon" }, "Praia da Robeira": { malos: VIENTO_MALO["Corrubedo"], tope: 29, quien: "la ficha de zona de Vanesa" }, "Rampa da Etea": { malos: VIENTO_MALO["A Etea (Vigo)"], tope: 15, quien: "la ficha de zona de Aitor" } };
 const DEL = { N: "norte", NE: "nordeste", E: "este", SE: "sudeste", S: "sur", SO: "suroeste", O: "oeste", NO: "noroeste" };
 const abierto = (s, g) => { const k = ((g % 360) + 360) % 360 / 45, i = Math.floor(k) % 8, f = k - Math.floor(k); return s.km[i] * (1 - f) + s.km[(i + 1) % 8] * f; };
 const lejos = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 82.3);
