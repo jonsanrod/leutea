@@ -531,6 +531,12 @@ document.body.dataset.vista = vistaDeHash();
       <label class="campo">Hora de entrada<input type="time" id="dHora"></label>
     </div>
     <div id="dRes" aria-live="polite"><p>Cargando la previsión…</p></div>
+    <div class="prev" id="dWindy" style="padding:0;border:0;background:none" hidden>
+      <button class="windy" id="dBtnWindy" type="button" aria-expanded="false" data-goatcounter-click="clic-windy-donde">🌬 Ver mapa de viento (Windy)</button>
+      <div id="dWindyMarco"></div>
+      <p class="hora" id="dWindyPie" hidden><span id="dWindyHora"></span><a id="dWindyFuera" target="_blank" rel="noopener">Abrirlo en windy.com</a></p>
+    </div>
+    <div id="dFin" style="margin-top:10px"></div>
     <p class="nota"><span>Cómo se calcula: la previsión de MeteoGalicia da el viento y la ola en un punto del mar por zona, no en cada playa. El abrigo de cada playa lo mido con la línea de costa: cuántos kilómetros de agua abierta tiene el viento hasta llegar. Cuantos más, más chop. No cuenta los montes, las bateas ni el mar de fondo que dobla las puntas. <b>Está por confirmar por gente que nade en cada sitio.</b> Orientativo: compáralo con Windy y con los avisos, y mira el mar antes de entrar.</span></p>
   </section>
   <a class="sigue" href="#preparar">Siguiente: prepara tu sesión ›</a>
@@ -2269,13 +2275,21 @@ function pintarPrev() {
 }
 
 [...$("pFranjas").children].forEach(b => b.onclick = () => { franja = b.dataset.f; pintarPrev(); });
-$("btnWindy").onclick = () => {
-  const p = PUNTOS[$("zona").value]; if (!p) return;
-  const f = document.createElement("iframe");
-  f.title = "Mapa de viento de Windy"; f.loading = "lazy";
-  f.src = "https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=11&overlay=wind&product=ecmwf&level=surface&lat=" + p[0] + "&lon=" + p[1] + "&detailLat=" + p[0] + "&detailLon=" + p[1] + "&marker=true";
-  $("windyMarco").replaceChildren(f);
-};
+function windyFrame(lat, lon) {
+  const f = document.createElement("iframe"); f.title = "Mapa de viento de Windy"; f.loading = "lazy";
+  f.src = "https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=11&overlay=wind&product=ecmwf&level=surface&lat=" + lat + "&lon=" + lon + "&detailLat=" + lat + "&detailLon=" + lon + "&marker=true";
+  return f;
+}
+$("btnWindy").onclick = () => { const p = PUNTOS[$("zona").value]; if (p) $("windyMarco").replaceChildren(windyFrame(...p)); };
+// en «¿Dónde nadar?» el mapa va aparte del resultado: así no se recarga cada vez que se repinta, solo si cambia la playa
+let windyOpen = false, windyAt = "";
+function paintWindy(s, hour) {
+  $("dWindy").hidden = !s; if (!s) return;
+  const at = s.lat + "," + s.lon; $("dBtnWindy").setAttribute("aria-expanded", windyOpen); $("dBtnWindy").textContent = windyOpen ? "Cerrar el mapa" : "🌬 Ver mapa de viento (Windy)";
+  $("dWindyPie").hidden = !windyOpen; $("dWindyHora").textContent = "Mueve la barra del tiempo hasta las " + hour + " del día que nadas. "; $("dWindyFuera").href = "https://www.windy.com/?" + at + ",12";
+  if (!windyOpen) { $("dWindyMarco").replaceChildren(); windyAt = ""; } else if (at !== windyAt) { windyAt = at; $("dWindyMarco").replaceChildren(windyFrame(s.lat, s.lon)); }
+}
+$("dBtnWindy").onclick = () => { windyOpen = !windyOpen; pintarDonde(); };
 // «¿Dónde nadar?»: abrigo de cada playa. Kilómetros de agua abierta hasta la costa de enfrente en cada rumbo
 // (N, NE, E, SE, S, SO, O, NO), medidos sobre la línea de costa GSHHG. Corrubedo sale de la ficha de zona, no de la medida.
 const SITIOS = [
@@ -2369,6 +2383,7 @@ function opcion(m, desde, f, hora) {
 }
 function pintarDonde() {
   const s = SITIOS.find(x => x.n === $("dSitio").value), f = $("dDia").value, hora = $("dHora").value, caja = $("dRes"), P = t => Object.assign(document.createElement("p"), { className: "prev-l", textContent: t });
+  $("dFin").replaceChildren(); paintWindy(hora ? s : null, hora);
   if (!datos || !datos.zonas) { caja.replaceChildren(P("Previsión no disponible por ahora.")); return; }
   if (!s || !hora) { caja.replaceChildren(P("Pon la hora a la que queréis entrar.")); return; }
   const [a, c] = hora.split(":").map(Number), h = a + c / 60, min = +$("rT").value || 60, m = mirar(s, f, h, min);
@@ -2391,9 +2406,8 @@ function pintarDonde() {
   const H = document.createElement("h3"); H.textContent = "Más al abrigo a esa hora"; res.push(H);
   if (aqui.length + fuera.length) res.push(...[...aqui, ...fuera].map(x => opcion(x, s, f, hora)));
   else res.push(P(m.nivel === 2 ? "Ninguna de las " + (todas.length + 1) + " playas y rutas de la app a menos de 40 km sale mejor a esa hora. Buen momento para dejarlo para otro día." : "De las playas de la app, esta es de las más abrigadas a esa hora."));
-  const w = document.createElement("a"); w.className = "wasap"; w.target = "_blank"; w.rel = "noopener"; w.href = "https://www.windy.com/?" + s.lat + "," + s.lon + ",12"; w.textContent = "🌬 Compararlo en Windy (mueve la barra hasta las " + hora + ")";
   const e = document.createElement("button"); e.type = "button"; e.className = "teal"; e.textContent = "Hacer la ficha de esta salida"; e.onclick = () => { if ($("zona").value !== s.zona) { $("zona").value = s.zona; $("zona").dispatchEvent(new Event("change", { bubbles: true })); } window.vixiaSalida({ sitio: s.n, dia: f, hora }); };
-  res.push(w, e, P("Previsión de MeteoGalicia" + calculada() + ". Se cuenta desde la hora de entrada y durante " + Math.max(min, 60) + " min" + (min > 60 ? ", lo que tienes en «Prepara tu sesión»." : ", como mínimo.")));
+  $("dFin").replaceChildren(e, P("Previsión de MeteoGalicia" + calculada() + ". Se cuenta desde la hora de entrada y durante " + Math.max(min, 60) + " min" + (min > 60 ? ", lo que tienes en «Prepara tu sesión»." : ", como mínimo.")));
   caja.replaceChildren(...res);
 }
 {
